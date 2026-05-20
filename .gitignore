@@ -1,0 +1,75 @@
+# =========================
+# OS / Editor
+# =========================
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# =========================
+# Secrets / Env files
+# =========================
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.crt
+*.csr
+
+# AWS credential/config snapshots (if ever copied locally)
+.aws/
+aws/
+credentials
+config
+
+# =========================
+# Terraform
+# =========================
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Optional: ignore tfvars with secrets
+*.auto.tfvars
+*.auto.tfvars.json
+terraform.tfvars
+terraform.tfvars.json
+
+# =========================
+# Ansible
+# =========================
+*.retry
+ansible.log
+
+# Common Ansible artifacts
+ansible/**/tmp/
+ansible/**/.cache/
+ansible/.vault_pass
+ansible/vault_pass.txt
+
+# =========================
+# Python cache (for Ansible tooling/venv)
+# =========================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# =========================
+# Logs
+# =========================
+*.log
+logs/

@@ -1,0 +1,54 @@
+variable "aws_region" {
+  type    = string
+  default = "us-east-1"
+}
+
+variable "ami_id" {
+  type    = string
+  default = "ami-091138d0f0d41ff90"
+}
+
+variable "instance_type" {
+  type    = string
+  default = "t3.micro"
+}
+
+variable "key_name" {
+  type    = string
+  default = "your-aws-key-pair"
+}
+
+variable "instance_name" {
+  type    = string
+  default = "basic-ec2"
+}
+
+variable "security_group_name" {
+  type    = string
+  default = "basic-ec2-web-ssh"
+}
+
+variable "ssh_cidr_blocks" {
+  type    = list(string)
+  default = ["0.0.0.0/0"]
+}
+
+variable "http_cidr_blocks" {
+  type    = list(string)
+  default = ["0.0.0.0/0"]
+}
+
+variable "https_cidr_blocks" {
+  type    = list(string)
+  default = ["0.0.0.0/0"]
+}
+
+variable "root_volume_size" {
+  type    = number
+  default = 16
+}
+
+variable "root_volume_type" {
+  type    = string
+  default = "gp3"
+}
