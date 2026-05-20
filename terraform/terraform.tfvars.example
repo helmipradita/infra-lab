@@ -9,3 +9,4 @@ http_cidr_blocks    = ["0.0.0.0/0"]
 https_cidr_blocks   = ["0.0.0.0/0"]
 root_volume_size    = 16
 root_volume_type    = "gp3"
+instance_count      = 3

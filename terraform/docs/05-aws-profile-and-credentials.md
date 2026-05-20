@@ -1,0 +1,58 @@
+# 05 - AWS Profile and Credentials
+
+## Kenapa pakai AWS_PROFILE?
+
+Terraform provider AWS baca credential dari AWS SDK chain.
+
+Kalau banyak profile di `~/.aws/credentials`, `AWS_PROFILE` pilih profile yang dipakai command sekarang.
+
+Contoh:
+```bash
+AWS_PROFILE=personal terraform plan
+```
+
+## Setup profile baru
+
+```bash
+aws configure --profile aws-iac-lab
+```
+
+Lalu test:
+
+```bash
+AWS_PROFILE=aws-iac-lab aws sts get-caller-identity
+```
+
+## Pola run command
+
+Dari folder `terraform/`:
+
+```bash
+AWS_PROFILE=personal terraform fmt
+AWS_PROFILE=personal terraform validate
+AWS_PROFILE=personal terraform plan
+AWS_PROFILE=personal terraform apply
+```
+
+## Set default profile per shell session
+
+```bash
+export AWS_PROFILE=personal
+```
+
+Setelah ini, command cukup:
+
+```bash
+terraform plan
+terraform apply
+```
+
+## Diagram credential resolution
+
+```mermaid
+flowchart LR
+    P["AWS_PROFILE=personal"] --> CFG["~/.aws/config"]
+    P --> CREDS["~/.aws/credentials"]
+    CFG --> TF["Terraform AWS Provider"]
+    CREDS --> TF
+```

@@ -52,3 +52,8 @@ variable "root_volume_type" {
   type    = string
   default = "gp3"
 }
+
+variable "instance_count" {
+  type    = number
+  default = 3
+}

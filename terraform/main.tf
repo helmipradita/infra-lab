@@ -60,6 +60,8 @@ resource "aws_security_group" "web_ssh" {
 }
 
 resource "aws_instance" "basic_ec2" {
+  count = var.instance_count
+
   ami                         = var.ami_id
   instance_type               = var.instance_type
   key_name                    = var.key_name
@@ -72,6 +74,6 @@ resource "aws_instance" "basic_ec2" {
   }
 
   tags = {
-    Name = var.instance_name
+    Name = "${var.instance_name}-${count.index}"
   }
 }
