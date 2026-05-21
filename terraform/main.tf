@@ -79,3 +79,20 @@ resource "aws_instance" "basic_ec2" {
     Environment = var.environment
   }
 }
+
+resource "aws_eip" "basic_ec2" {
+  count  = var.enable_eip ? var.instance_count : 0
+  domain = "vpc"
+
+  tags = {
+    Name        = "${var.instance_name_prefix}-${var.environment}-eip-${count.index + 1}"
+    Environment = var.environment
+  }
+}
+
+resource "aws_eip_association" "basic_ec2" {
+  count = var.enable_eip ? var.instance_count : 0
+
+  instance_id   = aws_instance.basic_ec2[count.index].id
+  allocation_id = aws_eip.basic_ec2[count.index].id
+}

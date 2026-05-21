@@ -62,3 +62,8 @@ variable "instance_count" {
   type    = number
   default = 3
 }
+
+variable "enable_eip" {
+  type    = bool
+  default = false
+}

@@ -3,6 +3,7 @@ aws_region           = "us-east-1"
 ami_id               = "ami-091138d0f0d41ff90"
 instance_type        = "t3.micro"
 instance_count       = 2
+enable_eip           = false
 key_name             = "your-aws-key-pair"
 instance_name_prefix = "basic-ec2"
 security_group_name  = "basic-ec2-web-ssh"
