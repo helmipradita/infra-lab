@@ -18,7 +18,7 @@ data "aws_vpc" "default" {
 }
 
 resource "aws_security_group" "web_ssh" {
-  name        = var.security_group_name
+  name        = "${var.security_group_name}-${var.environment}"
   description = "Allow SSH, HTTP, and HTTPS access"
   vpc_id      = data.aws_vpc.default.id
 
@@ -55,7 +55,8 @@ resource "aws_security_group" "web_ssh" {
   }
 
   tags = {
-    Name = var.security_group_name
+    Name        = "${var.security_group_name}-${var.environment}"
+    Environment = var.environment
   }
 }
 
@@ -74,6 +75,7 @@ resource "aws_instance" "basic_ec2" {
   }
 
   tags = {
-    Name = "${var.instance_name}-${count.index}"
+    Name        = "${var.instance_name_prefix}-${var.environment}-${count.index + 1}"
+    Environment = var.environment
   }
 }

@@ -18,9 +18,14 @@ variable "key_name" {
   default = "your-aws-key-pair"
 }
 
-variable "instance_name" {
+variable "instance_name_prefix" {
   type    = string
   default = "basic-ec2"
+}
+
+variable "environment" {
+  type    = string
+  default = "dev"
 }
 
 variable "security_group_name" {

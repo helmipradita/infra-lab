@@ -6,7 +6,10 @@
 terraform/
 ├── .terraform/                  # generated provider/plugin (jangan commit)
 ├── .terraform.lock.hcl          # lock provider version (commit)
-├── envs/                        # placeholder multi-environment
+├── envs/
+│   ├── dev.tfvars               # config dev (instance_count=2)
+│   ├── qa.tfvars                # config qa (instance_count=3)
+│   └── prod.tfvars              # config prod (instance_count=5)
 ├── main.tf                      # resource AWS
 ├── outputs.tf                   # output terraform
 ├── terraform.tfvars             # nilai lokal (gitignored)
@@ -47,6 +50,9 @@ Commit:
 - `outputs.tf`
 - `.terraform.lock.hcl`
 - `terraform.tfvars.example`
+- `envs/dev.tfvars`
+- `envs/qa.tfvars`
+- `envs/prod.tfvars`
 
 Jangan commit:
 - `terraform.tfvars`

@@ -30,8 +30,24 @@ Dari folder `terraform/`:
 ```bash
 AWS_PROFILE=personal terraform fmt
 AWS_PROFILE=personal terraform validate
-AWS_PROFILE=personal terraform plan
-AWS_PROFILE=personal terraform apply
+```
+
+Dengan env + workspace:
+
+```bash
+terraform workspace new dev  || true
+terraform workspace new qa   || true
+terraform workspace new prod || true
+
+terraform workspace select dev
+AWS_PROFILE=personal terraform plan  -var-file=envs/dev.tfvars
+AWS_PROFILE=personal terraform apply -var-file=envs/dev.tfvars
+
+terraform workspace select qa
+AWS_PROFILE=personal terraform plan  -var-file=envs/qa.tfvars
+
+terraform workspace select prod
+AWS_PROFILE=personal terraform plan  -var-file=envs/prod.tfvars
 ```
 
 ## Set default profile per shell session

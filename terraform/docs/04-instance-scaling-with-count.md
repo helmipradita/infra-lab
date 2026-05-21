@@ -19,28 +19,34 @@ Artinya Terraform bikin:
 
 ## Scale up/down
 
-### Scale 1 -> 3
+### Model env di repo ini
 
-`terraform.tfvars`
-```hcl
-instance_count = 3
-```
+- `envs/dev.tfvars` -> `instance_count = 2`
+- `envs/qa.tfvars` -> `instance_count = 3`
+- `envs/prod.tfvars` -> `instance_count = 5`
+
+Apply per env lewat workspace:
 
 ```bash
-terraform plan
-terraform apply
+terraform workspace select dev
+terraform plan  -var-file=envs/dev.tfvars
+terraform apply -var-file=envs/dev.tfvars
 ```
 
-### Scale 3 -> 1
+### Scale 3 -> 1 (contoh)
 
-`terraform.tfvars`
+Edit file env yang aktif, misal `envs/qa.tfvars`:
+
 ```hcl
 instance_count = 1
 ```
 
+Lalu:
+
 ```bash
-terraform plan
-terraform apply
+terraform workspace select qa
+terraform plan  -var-file=envs/qa.tfvars
+terraform apply -var-file=envs/qa.tfvars
 ```
 
 Terraform akan destroy index tertinggi dulu (`[2]`, `[1]`), keep `[0]`.

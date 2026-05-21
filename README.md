@@ -18,6 +18,10 @@ aws-iac-lab/
 │   ├── variables.tf
 │   ├── outputs.tf
 │   ├── terraform.tfvars.example
+│   ├── envs/
+│   │   ├── dev.tfvars
+│   │   ├── qa.tfvars
+│   │   └── prod.tfvars
 │   └── docs/
 └── (future) ansible/
 ```
@@ -33,18 +37,24 @@ Chapter lengkap ada di sana (flow file, workflow edit, scaling count, profile AW
 
 ```bash
 cd terraform
-cp terraform.tfvars.example terraform.tfvars
 terraform init
-terraform validate
-terraform plan
-terraform apply
+terraform workspace new dev || true
+terraform workspace new qa || true
+terraform workspace new prod || true
+
+terraform workspace select dev
+AWS_PROFILE=personal terraform plan -var-file=envs/dev.tfvars
+AWS_PROFILE=personal terraform apply -var-file=envs/dev.tfvars
 ```
 
-Jika pakai profile AWS spesifik:
+Contoh env lain:
 
 ```bash
-AWS_PROFILE=personal terraform plan
-AWS_PROFILE=personal terraform apply
+terraform workspace select qa
+AWS_PROFILE=personal terraform plan -var-file=envs/qa.tfvars
+
+terraform workspace select prod
+AWS_PROFILE=personal terraform plan -var-file=envs/prod.tfvars
 ```
 
 ## Ansible (planned)
