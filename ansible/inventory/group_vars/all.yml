@@ -1,0 +1,3 @@
+---
+# Default: jangan install NVM. Override per-env jika dibutuhkan.
+install_nvm_lts: false

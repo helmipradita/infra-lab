@@ -53,6 +53,10 @@ terraform.tfvars.json
 *.retry
 ansible.log
 
+# Local inventory with real EC2 public IPs
+ansible/inventory/hosts
+!ansible/inventory/hosts.example
+
 # Common Ansible artifacts
 ansible/**/tmp/
 ansible/**/.cache/

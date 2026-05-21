@@ -1,0 +1,26 @@
+# Template inventory manual untuk public IP EC2 yang dibuat oleh Terraform.
+# Copy file ini ke inventory/hosts, lalu tempel public IP asli per env.
+# inventory/hosts di-ignore agar IP lokal tidak ikut commit.
+
+# Host EC2 dev. Otomatis membaca inventory/group_vars/dev.yml.
+[dev]
+# 54.123.45.67
+
+# Host EC2 QA. Otomatis membaca inventory/group_vars/qa.yml.
+[qa]
+# 54.123.45.68
+
+# Host EC2 prod. Otomatis membaca inventory/group_vars/prod.yml.
+[prod]
+# 54.123.45.69
+
+# Group parent yang dipakai oleh site.yml (hosts: ec2).
+[ec2:children]
+dev
+qa
+prod
+
+# Setting SSH bersama untuk semua group EC2 di atas.
+[ec2:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=~/.ssh/your-aws-key-pair

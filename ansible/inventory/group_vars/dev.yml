@@ -1,0 +1,3 @@
+---
+# Override khusus environment dev
+install_nvm_lts: true

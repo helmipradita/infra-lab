@@ -1,0 +1,22 @@
+---
+# Playbook utama: bootstrap EC2 setelah instance dibuat oleh Terraform.
+- name: Bootstrap EC2 untuk workload Docker
+  # Target group parent dari inventory/hosts; pakai --limit dev|qa|prod untuk satu env.
+  hosts: ec2
+
+  # Dibutuhkan untuk install apt package, manage service, dan setup Docker.
+  become: true
+
+  # Mengambil info OS dari server, misalnya codename Ubuntu untuk repository Docker.
+  gather_facts: true
+
+  roles:
+    # Install Docker Engine dan aktifkan service Docker.
+    - role: docker
+
+    # Install plugin Docker Compose v2.
+    - role: compose
+
+    # Runtime Node.js via NVM; aktif/tidaknya diatur dari group_vars/<env>.yml.
+    - role: nvm_lts
+      when: install_nvm_lts | bool
