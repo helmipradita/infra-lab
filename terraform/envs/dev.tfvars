@@ -1,7 +1,7 @@
 environment          = "dev"
 aws_region           = "us-east-1"
 ami_id               = "ami-091138d0f0d41ff90"
-instance_type        = "t3.micro"
+instance_type        = "c7i-flex.large"
 instance_count       = 1
 enable_eip           = false
 key_name             = "your-aws-key-pair"
