@@ -13,18 +13,18 @@ flowchart LR
 ## Kalau ubah apa, edit file mana?
 
 ### 1) Ubah spek instance (type/AMI/disk/count)
-Edit: `terraform.tfvars`
+Edit: `envs/<env>.tfvars`
 
 Contoh:
 ```hcl
 instance_type = "t3.small"
-instance_count = 5
+instance_count = 3
 ```
 
 ### 2) Tambah variabel baru
 Urutan edit:
 1. `variables.tf` (definisi)
-2. `terraform.tfvars` (nilai)
+2. `envs/<env>.tfvars` (nilai env aktif)
 3. `main.tf` (pakai `var.<name>`)
 
 Contoh:
@@ -37,7 +37,7 @@ variable "enable_detailed_monitoring" {
 }
 ```
 
-`terraform.tfvars`
+`envs/dev.tfvars`
 ```hcl
 enable_detailed_monitoring = true
 ```
@@ -61,5 +61,6 @@ output "instance_arns" {
 
 - `terraform fmt`
 - `terraform validate`
-- `terraform plan` (review)
-- baru `terraform apply`
+- `terraform workspace select <env>`
+- `terraform plan -var-file=envs/<env>.tfvars` (review)
+- baru `terraform apply -var-file=envs/<env>.tfvars`

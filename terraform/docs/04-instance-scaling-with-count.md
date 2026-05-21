@@ -21,9 +21,9 @@ Artinya Terraform bikin:
 
 ### Model env di repo ini
 
-- `envs/dev.tfvars` -> `instance_count = 2`
-- `envs/qa.tfvars` -> `instance_count = 3`
-- `envs/prod.tfvars` -> `instance_count = 5`
+- `envs/dev.tfvars` -> `instance_count = 1`
+- `envs/qa.tfvars` -> `instance_count = 2`
+- `envs/prod.tfvars` -> `instance_count = 3`
 
 Apply per env lewat workspace:
 
@@ -70,7 +70,8 @@ terraform destroy -target='aws_instance.basic_ec2[1]'
 `-target` itu operasi parsial. Best practice setelah itu:
 
 ```bash
-terraform plan
+terraform workspace select <env>
+terraform plan -var-file=envs/<env>.tfvars
 ```
 
 Supaya lihat drift/perubahan sisa.

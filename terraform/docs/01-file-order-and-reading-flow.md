@@ -1,9 +1,9 @@
 # 01 - File Order and Reading Flow
 
-## Urutan baca yang benar
+## Urutan baca yang benar (multi-env)
 
 1. `variables.tf` -> lihat nama, tipe, default variabel
-2. `terraform.tfvars` -> lihat nilai yang dipakai environment lokal
+2. `envs/<env>.tfvars` -> lihat nilai env aktif (`dev|qa|prod`)
 3. `main.tf` -> lihat resource dan referensi `var.*`
 4. `outputs.tf` -> lihat apa yang keluar setelah apply
 
@@ -12,7 +12,8 @@
 ```mermaid
 flowchart LR
     V["variables.tf\n(schema)"] --> M["main.tf\n(resource logic)"]
-    T["terraform.tfvars\n(local values)"] --> M
+    E["envs/<env>.tfvars\n(env values)"] --> M
+    W["terraform workspace select <env>\n(state env)"] --> M
     M --> O["outputs.tf\n(result)"]
     C["~/.aws/credentials + ~/.aws/config\n(AWS_PROFILE)"] --> M
 ```
@@ -27,9 +28,9 @@ variable "instance_count" {
 }
 ```
 
-`terraform.tfvars`
+`envs/dev.tfvars`
 ```hcl
-instance_count = 3
+instance_count = 1
 ```
 
 `main.tf`
@@ -42,4 +43,6 @@ resource "aws_instance" "basic_ec2" {
 
 ## Catatan
 
-`terraform.tfvars` override nilai default di `variables.tf` untuk local run.
+- Di workflow multi-env repo ini, nilai utama datang dari `envs/<env>.tfvars`.
+- `workspace` hanya pisah state, bukan auto-load var-file.
+- Selalu pair: `workspace <env>` + `-var-file=envs/<env>.tfvars`.

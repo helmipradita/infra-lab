@@ -7,9 +7,9 @@ terraform/
 ├── .terraform/                  # generated provider/plugin (jangan commit)
 ├── .terraform.lock.hcl          # lock provider version (commit)
 ├── envs/
-│   ├── dev.tfvars               # config dev (instance_count=2)
-│   ├── qa.tfvars                # config qa (instance_count=3)
-│   └── prod.tfvars              # config prod (instance_count=5)
+│   ├── dev.tfvars               # config dev (instance_count=1)
+│   ├── qa.tfvars                # config qa (instance_count=2)
+│   └── prod.tfvars              # config prod (instance_count=3)
 ├── main.tf                      # resource AWS
 ├── outputs.tf                   # output terraform
 ├── terraform.tfvars             # nilai lokal (gitignored)

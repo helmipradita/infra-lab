@@ -6,9 +6,10 @@ Terraform provider AWS baca credential dari AWS SDK chain.
 
 Kalau banyak profile di `~/.aws/credentials`, `AWS_PROFILE` pilih profile yang dipakai command sekarang.
 
-Contoh:
+Contoh aman (pakai env file):
 ```bash
-AWS_PROFILE=personal terraform plan
+terraform workspace select dev
+AWS_PROFILE=personal terraform plan -var-file=envs/dev.tfvars
 ```
 
 ## Setup profile baru
@@ -56,12 +57,15 @@ AWS_PROFILE=personal terraform plan  -var-file=envs/prod.tfvars
 export AWS_PROFILE=personal
 ```
 
-Setelah ini, command cukup:
+Setelah ini, command tetap harus bawa `-var-file` sesuai env:
 
 ```bash
-terraform plan
-terraform apply
+terraform workspace select dev
+terraform plan  -var-file=envs/dev.tfvars
+terraform apply -var-file=envs/dev.tfvars
 ```
+
+Hindari `terraform plan/apply` polos tanpa `-var-file` di workflow multi-env.
 
 ## Diagram credential resolution
 

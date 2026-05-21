@@ -5,7 +5,7 @@
 Terraform di repo ini membuat:
 - 1 Security Group (`aws_security_group.web_ssh`)
 - N EC2 instance (`aws_instance.basic_ec2`) dengan `count = var.instance_count`
-- Output list instance ID, public IP, dan security group ID
+- Output list instance ID, public IP, security group ID, dan output EIP (saat `enable_eip=true`)
 
 ## Resource Ringkas
 
@@ -37,5 +37,5 @@ graph TB
 
 - `main.tf` -> resource AWS
 - `variables.tf` -> schema variabel
-- `terraform.tfvars` -> nilai lokal
+- `envs/<env>.tfvars` -> nilai per environment
 - `outputs.tf` -> output akhir

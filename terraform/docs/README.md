@@ -12,6 +12,7 @@ Dokumentasi detail Terraform untuk project ini.
 6. [05-aws-profile-and-credentials.md](05-aws-profile-and-credentials.md)
 7. [06-variables-vs-tfvars-example.md](06-variables-vs-tfvars-example.md)
 8. [07-elastic-ip-enable-flag.md](07-elastic-ip-enable-flag.md)
+9. [08-ec2-enhancement-checklist.md](08-ec2-enhancement-checklist.md)
 
 ## Scope
 
