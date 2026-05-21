@@ -11,6 +11,7 @@ Dokumentasi detail Terraform untuk project ini.
 5. [04-instance-scaling-with-count.md](04-instance-scaling-with-count.md)
 6. [05-aws-profile-and-credentials.md](05-aws-profile-and-credentials.md)
 7. [06-variables-vs-tfvars-example.md](06-variables-vs-tfvars-example.md)
+8. [07-elastic-ip-enable-flag.md](07-elastic-ip-enable-flag.md)
 
 ## Scope
 
