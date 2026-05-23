@@ -24,9 +24,9 @@ flowchart TB
     CMD --> QA["workspace: qa\nstate qa"]
     CMD --> PROD["workspace: prod\nstate prod"]
 
-    DEV --> DEVVARS["envs/dev.tfvars\ninstance_count = 1\ninstance_type = c7i-flex.large\nenable_eip = false"]
-    QA --> QAVARS["envs/qa.tfvars\ninstance_count = 2\ninstance_type = t3.micro\nenable_eip = false"]
-    PROD --> PRODVARS["envs/prod.tfvars\ninstance_count = 3\ninstance_type = t3.micro\nenable_eip = true"]
+    DEV --> DEVVARS["envs/dev.tfvars\ninstance_count = 1\nextra ports lengkap\nenable_eip = false"]
+    QA --> QAVARS["envs/qa.tfvars\ninstance_count = 2\nextra ports terbatas\nenable_eip = false"]
+    PROD --> PRODVARS["envs/prod.tfvars\ninstance_count = 3\nextra ports kosong\nenable_eip = true"]
 ```
 
 Catatan penting:
@@ -117,7 +117,20 @@ Di `dev`, port lab saat ini mencakup:
 5050        pgAdmin
 ```
 
-Ini cocok untuk lab/debug. Untuk production-ish, arah yang lebih aman adalah expose `22`, `80`, `443` saja, lalu akses aplikasi melalui Traefik/reverse proxy.
+Posture terbaru per workspace:
+
+```mermaid
+flowchart LR
+    DEV["dev\nsemua lab ports"] --> DMEAN["eksperimen/debug"]
+    QA["qa\n3000, 9090, 9443"] --> QMEAN["validasi observability/admin UI"]
+    PROD["prod\nextra_ingress_rules = []"] --> PMEAN["hanya default SSH/HTTP/HTTPS"]
+```
+
+Detail lengkap lihat:
+
+```text
+11-workspace-network-posture.md
+```
 
 ## Handoff Terraform ke Ansible
 
@@ -233,6 +246,7 @@ ansible-playbook playbooks/deploy-monitoring.yml --limit dev
 9. [08-ec2-enhancement-checklist.md](08-ec2-enhancement-checklist.md)
 10. [09-docker-service-ports-and-test-cases.md](09-docker-service-ports-and-test-cases.md)
 11. [10-dev-workspace-current-config.md](10-dev-workspace-current-config.md)
+12. [11-workspace-network-posture.md](11-workspace-network-posture.md)
 
 ## Scope
 
@@ -240,6 +254,7 @@ Folder ini fokus ke:
 
 - cara baca alur file Terraform
 - cara edit dan scaling instance
+- cara membedakan network posture dev, qa, dan prod
 - credential/profile AWS CLI
 - best practice variabel (`variables.tf` vs `terraform.tfvars.example`)
 - hubungan Terraform output dengan Ansible inventory

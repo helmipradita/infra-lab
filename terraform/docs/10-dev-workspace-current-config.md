@@ -2,6 +2,9 @@
 
 Dokumen ini merangkum kondisi konfigurasi Terraform untuk workspace `dev`.
 
+Untuk perbandingan network posture antar workspace, lihat:
+- [11-workspace-network-posture.md](11-workspace-network-posture.md)
+
 ## Status state lokal
 
 Workspace aktif saat dicek:
@@ -38,11 +41,20 @@ Sumber utama:
 terraform/envs/dev.tfvars
 ```
 
-## Environment
+Value yang berbeda dari default (sisanya mengikuti `variables.tf`):
 
-```text
-environment = dev
-region      = us-east-1
+```hcl
+environment    = "dev"
+instance_type  = "c7i-flex.large"
+instance_count = 1
+enable_eip     = false
+```
+
+```mermaid
+flowchart LR
+    VARS["variables.tf\nschema + defaults"] --> MERGE["Terraform merge"]
+    ENV["envs/dev.tfvars\nenv-specific values"] --> MERGE
+    MERGE --> FINAL["Config final dev"]
 ```
 
 ## Instance
@@ -50,8 +62,6 @@ region      = us-east-1
 ```text
 instance_count = 1
 instance_type  = c7i-flex.large
-ami_id         = ami-091138d0f0d41ff90
-key_name       = your-aws-key-pair
 ```
 
 Untuk `c7i-flex.large`, spesifikasi umumnya:
@@ -64,8 +74,8 @@ memory = 4 GiB
 ## Disk/root volume
 
 ```text
-root_volume_size = 16 GiB
-root_volume_type = gp3
+root_volume_size = 16 GiB (dari default variables.tf)
+root_volume_type = gp3   (dari default variables.tf)
 ```
 
 ## Public IP / Elastic IP
@@ -89,18 +99,6 @@ Nama security group:
 basic-ec2-web-ssh-dev
 ```
 
-Security group di-attach ke instance lewat:
-
-```text
-aws_security_group.web_ssh
-```
-
-Deskripsi security group:
-
-```text
-Allow SSH, HTTP, and HTTPS access
-```
-
 ## Inbound rules dev
 
 Semua inbound saat ini memakai:
@@ -111,7 +109,7 @@ Semua inbound saat ini memakai:
 
 Artinya terbuka dari semua IPv4 internet.
 
-### Default inbound
+### Default inbound (dari `variables.tf`)
 
 | Service | Port | Protocol | CIDR |
 |---|---:|---|---|
@@ -119,7 +117,7 @@ Artinya terbuka dari semua IPv4 internet.
 | HTTP | `80` | TCP | `0.0.0.0/0` |
 | HTTPS | `443` | TCP | `0.0.0.0/0` |
 
-### Extra Docker/service inbound
+### Extra Docker/service inbound (`dev` = longgar)
 
 | Service | Port | Protocol | CIDR |
 |---|---:|---|---|
@@ -163,6 +161,33 @@ Artinya EC2 bisa keluar ke internet untuk:
 - akses AWS API
 - akses HTTP/HTTPS external
 - DNS, telemetry, dan lain-lain
+
+## Network posture `dev` vs workspace lain
+
+```mermaid
+flowchart TB
+    subgraph DEV["dev posture"]
+      DDef["Default: 22, 80, 443"]
+      DExtra["Extra: semua lab ports\n3000, 9090, 9080, 3100, 9100\n12345, 4317, 4318, 3200, 9095\n5432, 3306, 6379, 5540, 5050\n9443, 9000"]
+      DOut["Outbound: open"]
+    end
+
+    subgraph QA["qa posture"]
+      QDef["Default: 22, 80, 443"]
+      QExtra["Extra: hanya 3000, 9090, 9443"]
+      QOut["Outbound: open"]
+    end
+
+    subgraph PROD["prod posture"]
+      PDef["Default: 22, 80, 443"]
+      PExtra["Extra: kosong []"]
+      POut["Outbound: open"]
+    end
+```
+
+Dev adalah workspace paling longgar. Bandingkan dengan:
+- `qa` hanya membuka Grafana, Prometheus, dan Portainer HTTPS.
+- `prod` tidak membuka extra direct lab ports sama sekali.
 
 ## Kesimpulan dev saat ini
 

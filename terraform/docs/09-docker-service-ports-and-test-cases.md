@@ -2,7 +2,7 @@
 
 Panduan ini dipakai untuk eksperimen membuka inbound port Docker service lewat Terraform security group.
 
-> Catatan keamanan: konfigurasi saat ini sengaja memakai `0.0.0.0/0` agar mudah dicoba dari mana saja. Untuk pemakaian serius, ganti semua port admin/database/observability internal menjadi IP admin `/32`, VPN CIDR, atau security group source.
+> Catatan keamanan: posture sekarang sengaja dibedakan per workspace. `dev` longgar untuk lab, `qa` hanya membuka beberapa UI validasi, dan `prod` tidak membuka extra direct lab ports. Untuk pemakaian serius, ganti SSH/admin ports menjadi IP admin `/32`, VPN CIDR, atau security group source.
 
 ## Port default service
 
@@ -30,9 +30,16 @@ Panduan ini dipakai untuk eksperimen membuka inbound port Docker service lewat T
 
 Port tambahan disimpan di `extra_ingress_rules` pada file:
 
-- `envs/dev.tfvars`
-- `envs/qa.tfvars`
-- `envs/prod.tfvars`
+- `envs/dev.tfvars` -> banyak lab ports untuk eksperimen
+- `envs/qa.tfvars` -> hanya Grafana, Prometheus, dan Portainer HTTPS
+- `envs/prod.tfvars` -> kosong, tidak ada extra direct lab ports
+
+```mermaid
+flowchart LR
+    DEV["dev.tfvars\nextra lengkap"] --> DEVUSE["lab/debug"]
+    QA["qa.tfvars\n3000, 9090, 9443"] --> QUSE["validasi UI penting"]
+    PROD["prod.tfvars\n[]"] --> PUSE["surface kecil"]
+```
 
 Masing-masing rule punya bentuk:
 
@@ -111,11 +118,16 @@ terraform workspace select qa
 AWS_PROFILE=personal terraform plan -var-file=envs/qa.tfvars
 ```
 
-Expected sama seperti dev, tapi instance mengikuti `envs/qa.tfvars`:
+Expected untuk `qa`:
 
 - `environment = "qa"`
 - `instance_count = 2`
 - `enable_eip = false`
+- default inbound tetap `22`, `80`, `443`
+- extra inbound hanya:
+  - `3000` Grafana UI
+  - `9090` Prometheus UI
+  - `9443` Portainer HTTPS
 
 ### 4. Plan prod
 
@@ -124,14 +136,31 @@ terraform workspace select prod
 AWS_PROFILE=personal terraform plan -var-file=envs/prod.tfvars
 ```
 
-Expected sama seperti dev/qa untuk inbound port tambahan, tapi instance mengikuti `envs/prod.tfvars`:
+Expected untuk `prod`:
 
 - `environment = "prod"`
 - `instance_count = 3`
 - `enable_eip = true`
 - Ada resource EIP dan EIP association.
+- default inbound tetap `22`, `80`, `443`
+- `extra_ingress_rules = []`, jadi tidak ada direct lab ports seperti Grafana, Prometheus, database, Redis, atau Portainer.
 
 ## Test koneksi setelah apply
+
+Pilih test sesuai workspace. Jangan harapkan semua port `dev` reachable di `qa` atau `prod`, karena memang sudah dibedakan.
+
+```mermaid
+flowchart TB
+    Test["Test port"]
+    Test --> Dev["dev\ncek semua lab ports"]
+    Test --> QA["qa\ncek 3000, 9090, 9443"]
+    Test --> Prod["prod\ncek 80/443 atau app via reverse proxy"]
+
+    Dev --> DevFail["Port database/cache bisa reachable\njika service listen"]
+    QA --> QaFail["DB/Redis/OTLP harus timeout\nkarena tidak dibuka SG"]
+    Prod --> ProdFail["Extra lab ports harus timeout\nkarena extra_ingress_rules kosong"]
+```
+
 
 Ambil public IP dari output Terraform:
 

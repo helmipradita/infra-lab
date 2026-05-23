@@ -305,3 +305,31 @@ Untuk port sensitif seperti ini sebaiknya jangan `0.0.0.0/0`:
 ```
 
 Minimal pakai IP kamu `/32`.
+
+## Posture per workspace sekarang
+
+Project ini sekarang membedakan inbound per workspace:
+
+```mermaid
+flowchart TB
+    subgraph DEV["dev"]
+      DevAll["Extra: semua lab ports\n3000, 9090, 9080, 3100, 9100\n12345, 4317, 4318, 3200, 9095\n5432, 3306, 6379, 5540, 5050\n9443, 9000"]
+    end
+
+    subgraph QA["qa"]
+      QaOnly["Extra: hanya\n3000 Grafana\n9090 Prometheus\n9443 Portainer HTTPS"]
+    end
+
+    subgraph PROD["prod"]
+      ProdNone["Extra: kosong []"]
+    end
+```
+
+```text
+dev  = longgar, semua lab ports terbuka
+qa   = sedang, hanya observability/admin UI penting
+prod = ketat, tidak ada extra direct lab ports
+```
+
+Detail lengkap lihat:
+- [terraform/docs/11-workspace-network-posture.md](terraform/docs/11-workspace-network-posture.md)

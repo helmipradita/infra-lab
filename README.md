@@ -75,3 +75,17 @@ Singkat:
 
 Detail lengkap lihat:
 - [terraform/docs/06-variables-vs-tfvars-example.md](terraform/docs/06-variables-vs-tfvars-example.md)
+
+## Network posture per workspace
+
+Setiap workspace punya posture inbound berbeda. Outbound tetap open untuk semua workspace.
+
+```mermaid
+flowchart LR
+    DEV["dev\nsemua lab ports"] --> D["eksperimen/debug"]
+    QA["qa\n3000, 9090, 9443"] --> Q["validasi observability"]
+    PROD["prod\nextra kosong []"] --> P["hanya default ports"]
+```
+
+Detail lengkap lihat:
+- [terraform/docs/11-workspace-network-posture.md](terraform/docs/11-workspace-network-posture.md)
