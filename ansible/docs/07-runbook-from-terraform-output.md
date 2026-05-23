@@ -45,6 +45,8 @@ Tempel ke group env yang sesuai:
 54.123.45.68
 ```
 
+File ini adalah satu-satunya tempat update IP manual. IP di sini dipakai untuk SSH Ansible dan routing Traefik mode IP/path via `inventory_hostname`.
+
 Untuk QA:
 
 ```bash
@@ -78,7 +80,7 @@ Tempel ke:
 ## 3) Pastikan private key permission aman
 
 ```bash
-chmod 400 ~/.ssh/your-aws-key-pair.pem
+chmod 400 ~/.ssh/your-aws-key-pair
 ```
 
 ## 4) Test koneksi Ansible

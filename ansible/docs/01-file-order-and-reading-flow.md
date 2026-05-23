@@ -39,7 +39,7 @@ dev
 
 [ec2:vars]
 ansible_user=ubuntu
-ansible_ssh_private_key_file=~/.ssh/your-aws-key-pair.pem
+ansible_ssh_private_key_file=~/.ssh/your-aws-key-pair
 ```
 
 `inventory/group_vars/dev.yml`

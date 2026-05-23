@@ -1,6 +1,224 @@
 # Terraform Docs
 
-Dokumentasi detail Terraform untuk project ini.
+Dokumentasi visual untuk layer Terraform di project ini: workspace, env tfvars, resource AWS, security group, outputs, dan handoff ke Ansible.
+
+## Gambaran besar
+
+```mermaid
+flowchart LR
+    TF["Terraform\nprovision AWS infra"] --> OUT["outputs.tf\npublic_ips, instance_ids, security_group_id"]
+    OUT --> INV["ansible/inventory/hosts\ncopy public IP manual"]
+    INV --> ANS["Ansible\nbootstrap host"]
+    ANS --> APP["Docker Compose workloads\nplaybook terpisah"]
+```
+
+Terraform hanya membuat infrastruktur AWS. Install Docker, Docker Compose, NVM, dan app stack dilakukan oleh Ansible setelah instance tersedia.
+
+## Workspace dan env tfvars
+
+```mermaid
+flowchart TB
+    CMD["terraform workspace select <env>\nterraform apply -var-file=envs/<env>.tfvars"]
+
+    CMD --> DEV["workspace: dev\nstate dev"]
+    CMD --> QA["workspace: qa\nstate qa"]
+    CMD --> PROD["workspace: prod\nstate prod"]
+
+    DEV --> DEVVARS["envs/dev.tfvars\ninstance_count = 1\ninstance_type = c7i-flex.large\nenable_eip = false"]
+    QA --> QAVARS["envs/qa.tfvars\ninstance_count = 2\ninstance_type = t3.micro\nenable_eip = false"]
+    PROD --> PRODVARS["envs/prod.tfvars\ninstance_count = 3\ninstance_type = t3.micro\nenable_eip = true"]
+```
+
+Catatan penting:
+
+```text
+workspace = pemisah state
+tfvars    = nilai konfigurasi environment
+```
+
+Jadi selalu pair:
+
+```bash
+terraform workspace select dev
+terraform apply -var-file=envs/dev.tfvars
+```
+
+## Resource yang dibuat `terraform apply`
+
+```mermaid
+flowchart TB
+    subgraph AWS["AWS us-east-1 / default VPC"]
+      VPC["data.aws_vpc.default\nlookup default VPC"]
+      SG["aws_security_group.web_ssh\nSSH + HTTP + HTTPS + extra ingress"]
+      EC2["aws_instance.basic_ec2[count]\nUbuntu EC2 public IP"]
+      EIP["aws_eip.basic_ec2[count]\noptional jika enable_eip=true"]
+      ASSOC["aws_eip_association.basic_ec2[count]\noptional association"]
+    end
+
+    VPC --> SG
+    SG --> EC2
+    EIP --> ASSOC
+    ASSOC --> EC2
+
+    EC2 --> O1["output: instance_ids"]
+    EC2 --> O2["output: public_ips"]
+    SG --> O3["output: security_group_id"]
+    EIP --> O4["output: eip_allocation_ids"]
+    EIP --> O5["output: eip_public_ips"]
+```
+
+Terraform berhenti di provisioning infra. Terraform **tidak** install Docker, Docker Compose, NVM, reverse proxy, database, atau aplikasi.
+
+## Security group: inbound dan outbound
+
+```mermaid
+flowchart LR
+    Internet["Internet / source CIDR"]
+    SG["aws_security_group.web_ssh"]
+    EC2["EC2 instance"]
+    Out["0.0.0.0/0\nall outbound"]
+
+    Internet -->|"22/tcp SSH\nssh_cidr_blocks"| SG
+    Internet -->|"80/tcp HTTP\nhttp_cidr_blocks"| SG
+    Internet -->|"443/tcp HTTPS\nhttps_cidr_blocks"| SG
+    Internet -.->|"extra_ingress_rules\nlab/debug ports dari tfvars"| SG
+
+    SG --> EC2
+    EC2 -->|"egress: protocol -1\nall ports"| Out
+```
+
+### Static inbound utama
+
+```text
+22/tcp  SSH
+80/tcp  HTTP
+443/tcp HTTPS
+```
+
+### Dynamic extra ingress untuk lab
+
+`extra_ingress_rules` dipakai untuk membuka port tambahan dari tfvars tanpa mengubah `main.tf`.
+
+Di `dev`, port lab saat ini mencakup:
+
+```text
+3000        Grafana UI
+9090        Prometheus UI
+9000/9443   Portainer
+9080        Promtail metrics
+3100        Loki API
+12345       Grafana Alloy UI
+4317/4318   OTLP gRPC/HTTP
+3200/9095   Tempo HTTP/gRPC
+5432        PostgreSQL
+3306        MySQL
+6379        Redis
+5540        Redis Insight
+5050        pgAdmin
+```
+
+Ini cocok untuk lab/debug. Untuk production-ish, arah yang lebih aman adalah expose `22`, `80`, `443` saja, lalu akses aplikasi melalui Traefik/reverse proxy.
+
+## Handoff Terraform ke Ansible
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant TF as Terraform
+    participant AWS
+    participant INV as ansible/inventory/hosts
+    participant ANS as Ansible
+    participant EC2
+
+    User->>TF: terraform apply -var-file=envs/dev.tfvars
+    TF->>AWS: create SG, EC2, optional EIP
+    AWS-->>TF: instance public IP
+    TF-->>User: terraform output public_ips
+    User->>INV: paste public IP ke group [dev]
+    User->>ANS: ansible-playbook site.yml --limit dev
+    ANS->>EC2: install Docker, Compose, optional NVM
+```
+
+`ansible/inventory/hosts` adalah satu sumber IP runtime untuk:
+
+1. target SSH Ansible
+2. routing Traefik mode IP/path via `inventory_hostname`
+
+## Bootstrap host oleh Ansible
+
+```mermaid
+flowchart TB
+    Fresh["Fresh EC2 Ubuntu\nsetelah terraform apply"]
+    DockerRole["role: docker\nca-certificates, curl, gnupg\ndocker-ce, docker-ce-cli, containerd.io"]
+    ComposeRole["role: compose\ndocker-compose-plugin"]
+    NvmRole["role: nvm_lts\noptional NVM + Node.js LTS"]
+    Ready["Host siap menjalankan\nDocker Compose workloads"]
+    Apps["App stacks\nTraefik / Portainer / Monitoring\nplaybook terpisah"]
+
+    Fresh --> DockerRole
+    DockerRole --> ComposeRole
+    ComposeRole --> NvmRole
+    NvmRole --> Ready
+    Ready -.-> Apps
+```
+
+Ansible `site.yml` hanya bootstrap host dasar. App/container stack seperti Traefik, Portainer, Grafana, dan Prometheus dijalankan lewat playbook terpisah.
+
+## FAQ cepat
+
+### Terraform bikin apa?
+
+Terraform membuat resource AWS:
+
+- default VPC lookup
+- security group
+- EC2 instance
+- optional Elastic IP
+- optional EIP association
+- outputs untuk IP/id/resource penting
+
+### Terraform tidak install apa?
+
+Terraform tidak install software di dalam host:
+
+- tidak install Docker
+- tidak install Docker Compose
+- tidak install NVM/Node
+- tidak deploy container/app
+- tidak setup Grafana/Prometheus/Portainer/Traefik
+
+### Ansible `site.yml` install apa?
+
+Ansible `site.yml` install bootstrap dasar:
+
+- prerequisite Docker: `ca-certificates`, `curl`, `gnupg`
+- Docker Engine: `docker-ce`, `docker-ce-cli`, `containerd.io`
+- Docker Compose plugin: `docker-compose-plugin`
+- optional NVM + Node.js LTS jika `install_nvm_lts=true`
+
+### Apakah ada aplikasi atau utils host lain selain Docker, Compose, dan NVM?
+
+Ada package prerequisite untuk Docker:
+
+```text
+ca-certificates
+curl
+gnupg
+```
+
+Itu bukan app workload, hanya pendukung install Docker repository. Selain itu, `site.yml` tidak menginstall aplikasi host lain.
+
+### Kapan Portainer, Grafana, Prometheus, dan Traefik dibuat?
+
+Mereka bukan bagian dari Terraform dan bukan bagian dari `site.yml`.
+
+Mereka dijalankan via playbook Ansible terpisah, misalnya:
+
+```bash
+ansible-playbook playbooks/deploy-traefik.yml --limit dev
+ansible-playbook playbooks/deploy-portainer.yml --limit dev
+ansible-playbook playbooks/deploy-monitoring.yml --limit dev
+```
 
 ## Start Here
 
@@ -13,11 +231,22 @@ Dokumentasi detail Terraform untuk project ini.
 7. [06-variables-vs-tfvars-example.md](06-variables-vs-tfvars-example.md)
 8. [07-elastic-ip-enable-flag.md](07-elastic-ip-enable-flag.md)
 9. [08-ec2-enhancement-checklist.md](08-ec2-enhancement-checklist.md)
+10. [09-docker-service-ports-and-test-cases.md](09-docker-service-ports-and-test-cases.md)
+11. [10-dev-workspace-current-config.md](10-dev-workspace-current-config.md)
 
 ## Scope
 
 Folder ini fokus ke:
-- Cara baca alur file Terraform
-- Cara edit dan scaling instance
-- Credential/profile AWS CLI
-- Best practice variabel (`variables.tf` vs `terraform.tfvars.example`)
+
+- cara baca alur file Terraform
+- cara edit dan scaling instance
+- credential/profile AWS CLI
+- best practice variabel (`variables.tf` vs `terraform.tfvars.example`)
+- hubungan Terraform output dengan Ansible inventory
+- batas jelas antara provisioning infra dan bootstrap host
+
+Untuk layer Ansible, baca:
+
+```text
+../../ansible/docs/README.md
+```

@@ -28,6 +28,8 @@ Contoh:
 54.123.45.68
 ```
 
+IP di `inventory/hosts` dipakai untuk dua hal: target SSH Ansible dan host routing Traefik mode IP/path via `inventory_hostname`. Jadi setelah Terraform apply, cukup update file ini saja.
+
 ### 2) Ganti SSH user atau private key
 
 Edit: `inventory/hosts` bagian `[ec2:vars]`
@@ -36,7 +38,7 @@ Contoh:
 ```ini
 [ec2:vars]
 ansible_user=ubuntu
-ansible_ssh_private_key_file=~/.ssh/your-aws-key-pair.pem
+ansible_ssh_private_key_file=~/.ssh/your-aws-key-pair
 ```
 
 ### 3) Enable / disable NVM per env

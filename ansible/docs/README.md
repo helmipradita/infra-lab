@@ -13,6 +13,9 @@ Dokumentasi detail Ansible untuk project ini.
 7. [06-nvm-lts-role.md](06-nvm-lts-role.md)
 8. [07-runbook-from-terraform-output.md](07-runbook-from-terraform-output.md)
 9. [08-ansible-enhancement-checklist.md](08-ansible-enhancement-checklist.md)
+10. [09-traefik-reverse-proxy.md](09-traefik-reverse-proxy.md)
+11. [10-port-forwarding-vs-reverse-proxy.md](10-port-forwarding-vs-reverse-proxy.md)
+12. [11-playbooks-roles-and-jinja-templates.md](11-playbooks-roles-and-jinja-templates.md)
 
 ## Cakupan
 

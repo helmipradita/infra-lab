@@ -26,7 +26,7 @@ Ansible connect ke EC2 dengan:
 
 ```ini
 ansible_user=ubuntu
-ansible_ssh_private_key_file=~/.ssh/your-aws-key-pair.pem
+ansible_ssh_private_key_file=~/.ssh/your-aws-key-pair
 ```
 
 Nilai template ada di `inventory/hosts.example`, lalu dipakai secara lokal di `inventory/hosts` pada section `[ec2:vars]`.

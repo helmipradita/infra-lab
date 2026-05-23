@@ -47,7 +47,29 @@ prod
 
 [ec2:vars]
 ansible_user=ubuntu
-ansible_ssh_private_key_file=~/.ssh/your-aws-key-pair.pem
+ansible_ssh_private_key_file=~/.ssh/your-aws-key-pair
+```
+
+## IP sebagai satu sumber untuk Ansible dan Traefik
+
+IP yang kamu tempel di `inventory/hosts` dipakai untuk dua hal:
+
+1. target SSH Ansible
+2. host routing Traefik mode IP/path via `inventory_hostname`
+
+Jadi setelah `terraform apply`, cukup update `inventory/hosts`. Tidak perlu copy IP lagi ke `group_vars/dev.yml`.
+
+Selama inventory memakai raw IP seperti ini:
+
+```ini
+[dev]
+54.123.45.67
+```
+
+Ansible otomatis membuat:
+
+```text
+inventory_hostname = 54.123.45.67
 ```
 
 ## Kenapa ada `[ec2:children]`?

@@ -57,11 +57,15 @@ terraform workspace select prod
 AWS_PROFILE=personal terraform plan -var-file=envs/prod.tfvars
 ```
 
-## Ansible (planned)
+## Ansible Docs
 
-Nanti bisa dipisah seperti Terraform:
-- `ansible/docs/README.md`
-- chapter setup inventory, playbook flow, role structure, command runbook
+Masuk ke:
+- [ansible/README.md](ansible/README.md)
+- [ansible/docs/README.md](ansible/docs/README.md)
+
+Referensi penting:
+- [Port forwarding vs reverse proxy](ansible/docs/10-port-forwarding-vs-reverse-proxy.md)
+- [Playbooks, roles, dan Jinja templates](ansible/docs/11-playbooks-roles-and-jinja-templates.md)
 
 ## Kenapa ada `variables.tf` dan `terraform.tfvars.example` sekaligus?
 
