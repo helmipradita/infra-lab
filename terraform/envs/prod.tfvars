@@ -1,17 +1,7 @@
-environment          = "prod"
-aws_region           = "us-east-1"
-ami_id               = "ami-091138d0f0d41ff90"
-instance_type        = "t3.micro"
-instance_count       = 3
-enable_eip           = true
-key_name             = "your-aws-key-pair"
-instance_name_prefix = "basic-ec2"
-security_group_name  = "basic-ec2-web-ssh"
-ssh_cidr_blocks      = ["0.0.0.0/0"]
-http_cidr_blocks     = ["0.0.0.0/0"]
-https_cidr_blocks    = ["0.0.0.0/0"]
-root_volume_size     = 16
-root_volume_type     = "gp3"
+environment    = "prod"
+instance_type  = "t3.micro"
+instance_count = 3
+enable_eip     = true
 
 extra_ingress_rules = [
   {
