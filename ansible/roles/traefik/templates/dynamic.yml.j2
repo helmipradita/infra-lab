@@ -1,0 +1,14 @@
+http:
+  middlewares:
+    traefik-stripprefix:
+      stripPrefix:
+        prefixes:
+          - /traefik
+    portainer-stripprefix:
+      stripPrefix:
+        prefixes:
+          - /portainer
+    prometheus-stripprefix:
+      stripPrefix:
+        prefixes:
+          - /prometheus

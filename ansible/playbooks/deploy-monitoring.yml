@@ -1,0 +1,9 @@
+---
+# Deploy Grafana, Prometheus, Node Exporter, dan cAdvisor.
+- name: Deploy monitoring stack
+  hosts: ec2
+  become: true
+  gather_facts: false
+
+  roles:
+    - role: monitoring_stack

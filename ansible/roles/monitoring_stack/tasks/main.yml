@@ -1,0 +1,35 @@
+---
+- name: Buat folder monitoring
+  file:
+    path: /opt/monitoring
+    state: directory
+    mode: "0755"
+
+- name: Render Docker Compose monitoring
+  template:
+    src: docker-compose.yml.j2
+    dest: /opt/monitoring/docker-compose.yml
+    mode: "0644"
+
+- name: Render konfigurasi Prometheus
+  template:
+    src: prometheus.yml.j2
+    dest: /opt/monitoring/prometheus.yml
+    mode: "0644"
+
+- name: Jalankan monitoring stack
+  command: docker compose up -d
+  args:
+    chdir: /opt/monitoring
+  changed_when: true
+
+- name: Cek status monitoring stack
+  command: docker compose ps
+  args:
+    chdir: /opt/monitoring
+  register: _monitoring_status
+  changed_when: false
+
+- name: Tampilkan status monitoring stack
+  debug:
+    msg: "{{ _monitoring_status.stdout_lines }}"

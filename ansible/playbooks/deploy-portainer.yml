@@ -1,0 +1,9 @@
+---
+# Deploy Portainer sebagai UI untuk mengelola Docker host.
+- name: Deploy Portainer
+  hosts: ec2
+  become: true
+  gather_facts: false
+
+  roles:
+    - role: portainer
