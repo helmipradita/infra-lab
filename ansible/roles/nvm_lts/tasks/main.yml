@@ -1,13 +1,13 @@
 ---
 - name: Check if NVM is already installed
   stat:
-    path: "/home/ubuntu/.nvm/nvm.sh"
+    path: "{{ ansible_user_home }}/.nvm/nvm.sh"
   register: _nvm_installed
 
 - name: Install NVM (latest)
   become: false
   shell: >
-    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/{{ nvm_version }}/install.sh | bash
   args:
     executable: /bin/bash
   when: not _nvm_installed.stat.exists
@@ -16,9 +16,9 @@
 - name: Install Node.js LTS and set as default
   become: false
   shell: >
-    source /home/ubuntu/.nvm/nvm.sh &&
+    source {{ ansible_user_home }}/.nvm/nvm.sh &&
     nvm install --lts &&
-    nvm alias default 'lts/*'
+    nvm alias default '{{ node_lts_alias }}'
   args:
     executable: /bin/bash
   changed_when: true
@@ -26,7 +26,7 @@
 - name: Add NVM to .bashrc
   become: false
   blockinfile:
-    path: /home/ubuntu/.bashrc
+    path: "{{ ansible_user_home }}/.bashrc"
     marker: "# {mark} ANSIBLE MANAGED - NVM"
     block: |
       export NVM_DIR="$HOME/.nvm"

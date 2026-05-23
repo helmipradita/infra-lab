@@ -22,7 +22,7 @@
 
 - name: Tambahkan repository APT Docker
   apt_repository:
-    repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+    repo: "deb [arch={{ docker_apt_arch }} signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
     state: present
     filename: docker
 
@@ -35,9 +35,9 @@
     state: present
     update_cache: true
 
-- name: Tambahkan user ubuntu ke group docker
+- name: Tambahkan user Ansible ke group docker
   user:
-    name: ubuntu
+    name: "{{ ansible_user }}"
     groups: docker
     append: true
 

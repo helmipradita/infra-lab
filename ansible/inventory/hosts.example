@@ -2,15 +2,18 @@
 # Copy file ini ke inventory/hosts, lalu tempel public IP asli per env.
 # inventory/hosts di-ignore agar IP lokal tidak ikut commit.
 
-# Host EC2 dev. Otomatis membaca inventory/group_vars/dev.yml.
+# Host EC2 dev. IP ini juga dipakai Traefik via inventory_hostname.
+# Otomatis membaca inventory/group_vars/dev.yml.
 [dev]
 # 54.123.45.67
 
-# Host EC2 QA. Otomatis membaca inventory/group_vars/qa.yml.
+# Host EC2 QA. IP ini juga dipakai Traefik via inventory_hostname.
+# Otomatis membaca inventory/group_vars/qa.yml.
 [qa]
 # 54.123.45.68
 
-# Host EC2 prod. Otomatis membaca inventory/group_vars/prod.yml.
+# Host EC2 prod. IP ini juga dipakai Traefik via inventory_hostname.
+# Otomatis membaca inventory/group_vars/prod.yml.
 [prod]
 # 54.123.45.69
 
@@ -21,6 +24,7 @@ qa
 prod
 
 # Setting SSH bersama untuk semua group EC2 di atas.
+# Jika user bukan ubuntu dan home bukan /home/<user>, override ansible_user_home di group_vars.
 [ec2:vars]
 ansible_user=ubuntu
 ansible_ssh_private_key_file=~/.ssh/your-aws-key-pair
