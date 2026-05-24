@@ -2,6 +2,18 @@
 
 Checklist ide pengembangan berikutnya.
 
+## Peta area enhancement
+
+```mermaid
+flowchart TB
+    Checklist["Ansible Enhancement"]
+    Checklist --> Inventory["Inventory\nhost aliases, app groups"]
+    Checklist --> Bootstrap["Bootstrap server\nhardening, timezone, swap"]
+    Checklist --> Workload["Docker workload\n.env, systemd, log rotation"]
+    Checklist --> Validasi["Validasi\nansible-lint, smoke test"]
+    Checklist --> Security["Keamanan\nVault, no secrets"]
+```
+
 ## Inventory
 
 - [ ] Pisah inventory per env jika nanti IP makin banyak

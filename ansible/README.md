@@ -38,7 +38,25 @@ ansible/
 │   ├── hosts                # inventory lokal berisi IP asli, gitignored
 │   └── group_vars/          # variabel per group/env
 ├── roles/                   # task automation yang bisa dipakai ulang
+│   ├── docker/              # install Docker Engine
+│   ├── compose/             # install Docker Compose plugin
+│   ├── nvm_lts/             # optional NVM + Node.js LTS
+│   ├── traefik/             # reverse proxy
+│   ├── portainer/           # Docker management UI
+│   └── monitoring_stack/    # Grafana + Prometheus + Exporters
+├── playbooks/               # playbook deploy app stacks
+│   ├── deploy-traefik.yml
+│   ├── deploy-portainer.yml
+│   └── deploy-monitoring.yml
 └── docs/                    # dokumentasi detail
+    ├── README.md            # index keseluruhan
+    ├── docs-aws/            # provider AWS
+    │   ├── README.md        # overview + roles + playbooks
+    │   ├── 00-11            # referensi konsep
+    │   ├── dev/             # infra workspace dev
+    │   ├── qa/              # infra workspace qa
+    │   └── prod/            # infra workspace prod
+    └── digitalocean/        # provider DigitalOcean (coming soon)
 ```
 
 ## Multi-env model
@@ -137,14 +155,25 @@ ansible-playbook site.yml --syntax-check
 
 ## File penting
 
-- `ansible.cfg` — config default Ansible
-- `site.yml` — playbook utama yang memanggil roles
-- `inventory/hosts.example` — template inventory yang aman dicommit
-- `inventory/hosts` — inventory lokal berisi IP asli, di-ignore git
-- `inventory/group_vars/*.yml` — variable default/per-env
-- `roles/docker/tasks/main.yml` — install Docker Engine
-- `roles/compose/tasks/main.yml` — install Docker Compose plugin
-- `roles/nvm_lts/tasks/main.yml` — install NVM + Node.js LTS
+- `ansible.cfg` -- config default Ansible
+- `site.yml` -- playbook utama yang memanggil roles
+- `inventory/hosts.example` -- template inventory yang aman dicommit
+- `inventory/hosts` -- inventory lokal berisi IP asli, di-ignore git
+- `inventory/group_vars/*.yml` -- variable default/per-env
+- `roles/docker/tasks/main.yml` -- install Docker Engine
+- `roles/compose/tasks/main.yml` -- install Docker Compose plugin
+- `roles/nvm_lts/tasks/main.yml` -- install NVM + Node.js LTS
+- `roles/traefik/tasks/main.yml` -- deploy Traefik reverse proxy
+- `roles/traefik/templates/docker-compose.yml.j2` -- template compose Traefik
+- `roles/traefik/templates/dynamic.yml.j2` -- template dynamic config
+- `roles/portainer/tasks/main.yml` -- deploy Portainer
+- `roles/portainer/templates/docker-compose.yml.j2` -- template compose Portainer
+- `roles/monitoring_stack/tasks/main.yml` -- deploy monitoring stack
+- `roles/monitoring_stack/templates/docker-compose.yml.j2` -- template compose monitoring
+- `roles/monitoring_stack/templates/prometheus.yml.j2` -- template config Prometheus
+- `playbooks/deploy-traefik.yml` -- playbook deploy Traefik
+- `playbooks/deploy-portainer.yml` -- playbook deploy Portainer
+- `playbooks/deploy-monitoring.yml` -- playbook deploy monitoring stack
 
 ## Dokumentasi detail
 
@@ -154,17 +183,31 @@ Mulai dari:
 docs/README.md
 ```
 
-Urutan baca detail:
+Provider aktif:
 
-1. [docs/00-overview.md](docs/00-overview.md)
-2. [docs/01-file-order-and-reading-flow.md](docs/01-file-order-and-reading-flow.md)
-3. [docs/02-folder-structure.md](docs/02-folder-structure.md)
-4. [docs/03-inventory-and-group-vars.md](docs/03-inventory-and-group-vars.md)
-5. [docs/04-edit-workflow.md](docs/04-edit-workflow.md)
-6. [docs/05-docker-and-compose-role.md](docs/05-docker-and-compose-role.md)
-7. [docs/06-nvm-lts-role.md](docs/06-nvm-lts-role.md)
-8. [docs/07-runbook-from-terraform-output.md](docs/07-runbook-from-terraform-output.md)
-9. [docs/08-ansible-enhancement-checklist.md](docs/08-ansible-enhancement-checklist.md)
-10. [docs/09-traefik-reverse-proxy.md](docs/09-traefik-reverse-proxy.md)
-11. [docs/10-port-forwarding-vs-reverse-proxy.md](docs/10-port-forwarding-vs-reverse-proxy.md)
-12. [docs/11-playbooks-roles-and-jinja-templates.md](docs/11-playbooks-roles-and-jinja-templates.md)
+- [docs/docs-aws/README.md](docs/docs-aws/README.md) -- overview provider AWS + roles + playbooks
+
+Workspace infra:
+
+- [docs/docs-aws/dev/README.md](docs/docs-aws/dev/README.md)
+- [docs/docs-aws/qa/README.md](docs/docs-aws/qa/README.md)
+- [docs/docs-aws/prod/README.md](docs/docs-aws/prod/README.md)
+
+Referensi konsep:
+
+1. [docs/docs-aws/00-ansible-overview.md](docs/docs-aws/00-ansible-overview.md)
+2. [docs/docs-aws/01-file-order-and-reading-flow.md](docs/docs-aws/01-file-order-and-reading-flow.md)
+3. [docs/docs-aws/02-folder-structure.md](docs/docs-aws/02-folder-structure.md)
+4. [docs/docs-aws/03-inventory-and-group-vars.md](docs/docs-aws/03-inventory-and-group-vars.md)
+5. [docs/docs-aws/04-edit-workflow.md](docs/docs-aws/04-edit-workflow.md)
+6. [docs/docs-aws/05-docker-and-compose-role.md](docs/docs-aws/05-docker-and-compose-role.md)
+7. [docs/docs-aws/06-nvm-lts-role.md](docs/docs-aws/06-nvm-lts-role.md)
+8. [docs/docs-aws/07-runbook-from-terraform-output.md](docs/docs-aws/07-runbook-from-terraform-output.md)
+9. [docs/docs-aws/08-ansible-enhancement-checklist.md](docs/docs-aws/08-ansible-enhancement-checklist.md)
+10. [docs/docs-aws/09-traefik-reverse-proxy.md](docs/docs-aws/09-traefik-reverse-proxy.md)
+11. [docs/docs-aws/10-port-forwarding-vs-reverse-proxy.md](docs/docs-aws/10-port-forwarding-vs-reverse-proxy.md)
+12. [docs/docs-aws/11-playbooks-roles-and-jinja-templates.md](docs/docs-aws/11-playbooks-roles-and-jinja-templates.md)
+
+Provider coming soon:
+
+- [docs/digitalocean/README.md](docs/digitalocean/README.md)

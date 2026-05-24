@@ -30,6 +30,19 @@ Tujuannya supaya NVM terinstall ke home user SSH, yaitu:
 
 Bukan ke root.
 
+## Flow enable / disable
+
+```mermaid
+flowchart LR
+    ALL["group_vars/all.yml\ninstall_nvm_lts: false"] --> DEV["group_vars/dev.yml\ninstall_nvm_lts: true"]
+    ALL --> QA["group_vars/qa.yml\ndefault false"]
+    ALL --> PROD["group_vars/prod.yml\ndefault false"]
+
+    DEV --> RUN["site.yml\nrole nvm_lts jalan"]
+    QA --> SKIP["site.yml\nrole nvm_lts skip"]
+    PROD --> SKIP
+```
+
 ## Enable / disable role
 
 Di `site.yml`:

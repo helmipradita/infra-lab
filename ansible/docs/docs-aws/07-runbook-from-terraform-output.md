@@ -4,6 +4,25 @@
 
 Ambil public IP dari Terraform, paste ke inventory Ansible, lalu jalankan bootstrap.
 
+## Flow runbook
+
+```mermaid
+sequenceDiagram
+    participant TF as Terraform
+    participant User
+    participant INV as inventory/hosts
+    participant ANS as Ansible
+    participant EC2
+
+    User->>TF: terraform output public_ips
+    TF-->>User: list public IP
+    User->>INV: paste IP ke group dev/qa/prod
+    User->>ANS: ansible ping / syntax-check
+    ANS->>EC2: SSH ke host
+    User->>ANS: ansible-playbook site.yml --limit <env>
+    ANS->>EC2: bootstrap Docker + Compose + optional NVM
+```
+
 ## 1) Ambil IP dari Terraform
 
 Dari folder `terraform/`:

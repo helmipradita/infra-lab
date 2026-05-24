@@ -63,9 +63,13 @@ Masuk ke:
 - [ansible/README.md](ansible/README.md)
 - [ansible/docs/README.md](ansible/docs/README.md)
 
+Provider:
+- [AWS](ansible/docs/docs-aws/README.md)
+- [DigitalOcean (coming soon)](ansible/docs/digitalocean/README.md)
+
 Referensi penting:
-- [Port forwarding vs reverse proxy](ansible/docs/10-port-forwarding-vs-reverse-proxy.md)
-- [Playbooks, roles, dan Jinja templates](ansible/docs/11-playbooks-roles-and-jinja-templates.md)
+- [Port forwarding vs reverse proxy](ansible/docs/docs-aws/10-port-forwarding-vs-reverse-proxy.md)
+- [Playbooks, roles, dan Jinja templates](ansible/docs/docs-aws/11-playbooks-roles-and-jinja-templates.md)
 
 ## Kenapa ada `variables.tf` dan `terraform.tfvars.example` sekaligus?
 

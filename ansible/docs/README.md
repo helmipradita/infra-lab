@@ -1,27 +1,32 @@
 # Dokumentasi Ansible
 
-Dokumentasi detail Ansible untuk project ini.
+Dokumentasi Ansible dipisah per cloud provider.
 
-## Mulai dari sini
+## Struktur
 
-1. [00-overview.md](00-overview.md)
-2. [01-file-order-and-reading-flow.md](01-file-order-and-reading-flow.md)
-3. [02-folder-structure.md](02-folder-structure.md)
-4. [03-inventory-and-group-vars.md](03-inventory-and-group-vars.md)
-5. [04-edit-workflow.md](04-edit-workflow.md)
-6. [05-docker-and-compose-role.md](05-docker-and-compose-role.md)
-7. [06-nvm-lts-role.md](06-nvm-lts-role.md)
-8. [07-runbook-from-terraform-output.md](07-runbook-from-terraform-output.md)
-9. [08-ansible-enhancement-checklist.md](08-ansible-enhancement-checklist.md)
-10. [09-traefik-reverse-proxy.md](09-traefik-reverse-proxy.md)
-11. [10-port-forwarding-vs-reverse-proxy.md](10-port-forwarding-vs-reverse-proxy.md)
-12. [11-playbooks-roles-and-jinja-templates.md](11-playbooks-roles-and-jinja-templates.md)
+```mermaid
+flowchart TB
+    ANSIBLE["ansible/docs/\nDokumentasi Ansible"]
+    ANSIBLE --> AWS["docs-aws/\nProvider AWS"]
+    ANSIBLE --> DO["digitalocean/\nProvider DigitalOcean\ncoming soon"]
 
-## Cakupan
+    AWS --> DOCS["00-11 numbered docs\nkonsep dan referensi"]
+    AWS --> DEV["dev/\ninfra workspace dev"]
+    AWS --> QA["qa/\ninfra workspace qa"]
+    AWS --> PROD["prod/\ninfra workspace prod"]
 
-Folder ini fokus ke:
-- Cara baca alur file Ansible dari awal sampai akhir
-- Cara mapping output Terraform ke inventory Ansible
-- Cara pakai group env `dev`, `qa`, `prod`
-- Cara edit config, inventory, group vars, dan roles
-- Cara menjalankan bootstrap Docker, Docker Compose, dan optional NVM LTS
+    DO --> COMING["coming soon"]
+```
+
+## Provider
+
+| Provider | Status | Link |
+|---|---|---|
+| AWS | Aktif | [docs-aws/README.md](docs-aws/README.md) |
+| DigitalOcean | Coming soon | [digitalocean/README.md](digitalocean/README.md) |
+
+## Cara baca
+
+1. Mulai dari provider yang dipakai, misalnya [docs-aws/README.md](docs-aws/README.md)
+2. Baca numbered docs `00` sampai `11` untuk konsep dan referensi
+3. Masuk ke workspace folder (`dev/`, `qa/`, `prod/`) untuk detail infra per environment
