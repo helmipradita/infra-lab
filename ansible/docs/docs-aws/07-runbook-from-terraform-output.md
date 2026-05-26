@@ -64,7 +64,7 @@ Tempel ke group env yang sesuai:
 54.123.45.68
 ```
 
-File ini adalah satu-satunya tempat update IP manual. IP di sini dipakai untuk SSH Ansible dan routing Traefik mode IP/path via `inventory_hostname`.
+File ini adalah satu-satunya tempat update IP manual. IP di sini dipakai untuk SSH Ansible.
 
 Untuk QA:
 

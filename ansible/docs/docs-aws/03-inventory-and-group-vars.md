@@ -50,12 +50,9 @@ ansible_user=ubuntu
 ansible_ssh_private_key_file=~/.ssh/your-aws-key-pair
 ```
 
-## IP sebagai satu sumber untuk Ansible dan Traefik
+## IP sebagai target SSH Ansible
 
-IP yang kamu tempel di `inventory/hosts` dipakai untuk dua hal:
-
-1. target SSH Ansible
-2. host routing Traefik mode IP/path via `inventory_hostname`
+IP yang kamu tempel di `inventory/hosts` dipakai sebagai target SSH Ansible.
 
 Jadi setelah `terraform apply`, cukup update `inventory/hosts`. Tidak perlu copy IP lagi ke `group_vars/dev.yml`.
 

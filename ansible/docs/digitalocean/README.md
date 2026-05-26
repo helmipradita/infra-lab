@@ -39,9 +39,9 @@ DO:  provider "digitalocean" -> Droplet, Firewall, VPC
 ## Yang tetap sama di Ansible
 
 ```text
-Roles: docker, compose, nvm_lts, traefik, portainer, monitoring_stack
-Playbooks: site.yml, deploy-*.yml
-Templates: docker-compose.yml.j2, prometheus.yml.j2, dynamic.yml.j2
+Roles: docker, compose, nvm_lts, portainer_agent, monitoring_stack
+Playbooks: site.yml, deploy-portainer-agent.yml, deploy-monitoring.yml
+Templates: docker-compose.yml.j2, prometheus.yml.j2
 ```
 
 Ansible tidak peduli provider. Selama server bisa SSH dan OS didukung, role bisa dipakai ulang.

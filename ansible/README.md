@@ -11,6 +11,8 @@ Current setup:
 - Install Docker Compose plugin
 - Add user `ubuntu` ke group `docker`
 - Optional install NVM + Node.js LTS per environment
+- Deploy Portainer Agent di port `9001` untuk dikelola dari Portainer Server central di device local
+- Deploy monitoring stack direct: Grafana `3000`, Prometheus `9090`, Node Exporter, cAdvisor
 
 ## Flow Terraform ke Ansible
 
@@ -18,63 +20,46 @@ Current setup:
 flowchart LR
     T["Terraform\ncreate EC2"] --> O["terraform output public_ips"]
     O --> H["ansible/inventory/hosts\ntempel IP lokal"]
-    H --> P["ansible/site.yml\nmain playbook"]
+    H --> P["ansible/site.yml\nbootstrap"]
     P --> D["roles/docker\ninstall Docker"]
     P --> C["roles/compose\ninstall Compose"]
     P --> N["roles/nvm_lts\noptional Node LTS"]
-    D --> EC2["EC2 ready for\nDocker workloads"]
-    C --> EC2
-    N --> EC2
+    D --> S["deploy app stacks"]
+    C --> S
+    N --> S
+    S --> Agent["Portainer Agent :9001"]
+    S --> Monitoring["Grafana :3000\nPrometheus :9090\nExporters internal"]
+    Local["Local device\nPortainer Server"] --> Agent
 ```
 
 ## Struktur singkat
 
 ```text
 ansible/
-├── ansible.cfg              # konfigurasi default Ansible untuk project ini
-├── site.yml                 # playbook utama
+├── ansible.cfg
+├── site.yml
 ├── inventory/
-│   ├── hosts.example        # template inventory yang dicommit
-│   ├── hosts                # inventory lokal berisi IP asli, gitignored
-│   └── group_vars/          # variabel per group/env
-├── roles/                   # task automation yang bisa dipakai ulang
-│   ├── docker/              # install Docker Engine
-│   ├── compose/             # install Docker Compose plugin
-│   ├── nvm_lts/             # optional NVM + Node.js LTS
-│   ├── traefik/             # reverse proxy
-│   ├── portainer/           # Docker management UI
-│   └── monitoring_stack/    # Grafana + Prometheus + Exporters
-├── playbooks/               # playbook deploy app stacks
-│   ├── deploy-traefik.yml
-│   ├── deploy-portainer.yml
+│   ├── hosts.example
+│   ├── hosts
+│   └── group_vars/
+├── roles/
+│   ├── docker/
+│   ├── compose/
+│   ├── nvm_lts/
+│   ├── portainer_agent/
+│   └── monitoring_stack/
+├── playbooks/
+│   ├── deploy-portainer-agent.yml
 │   └── deploy-monitoring.yml
-└── docs/                    # dokumentasi detail
-    ├── README.md            # index keseluruhan
-    ├── docs-aws/            # provider AWS
-    │   ├── README.md        # overview + roles + playbooks
-    │   ├── 00-11            # referensi konsep
-    │   ├── dev/             # infra workspace dev
-    │   ├── qa/              # infra workspace qa
-    │   └── prod/            # infra workspace prod
-    └── digitalocean/        # provider DigitalOcean (coming soon)
+└── docs/
+    ├── README.md
+    ├── docs-aws/
+    └── digitalocean/
 ```
 
 ## Multi-env model
 
 Ansible tidak punya workspace seperti Terraform. Di folder ini env dipisah dengan inventory group:
-
-```mermaid
-flowchart TB
-    EC2["ec2 parent group"] --> DEV["dev"]
-    EC2 --> QA["qa"]
-    EC2 --> PROD["prod"]
-
-    DEV --> DV["group_vars/dev.yml"]
-    QA --> QV["group_vars/qa.yml"]
-    PROD --> PV["group_vars/prod.yml"]
-```
-
-Inventory pattern:
 
 ```ini
 [dev]
@@ -114,78 +99,56 @@ Tempel IP ke:
 ansible/inventory/hosts
 ```
 
-Run Ansible:
+Bootstrap dan deploy stack:
 
 ```bash
 cd ../ansible
 ansible-playbook site.yml --limit dev
+ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev
+ansible-playbook playbooks/deploy-monitoring.yml --limit dev
 ```
 
 ## Use case umum
 
-### Bootstrap dev server
-
 ```bash
-ansible-playbook site.yml --limit dev
-```
-
-### Bootstrap QA server
-
-```bash
-ansible-playbook site.yml --limit qa
-```
-
-### Bootstrap prod server
-
-```bash
-ansible-playbook site.yml --limit prod
-```
-
-### Cek koneksi SSH semua EC2
-
-```bash
-ansible ec2 -m ping
-```
-
-### Cek syntax playbook
-
-```bash
+ansible dev -m ping
 ansible-playbook site.yml --syntax-check
+ansible-playbook playbooks/deploy-portainer-agent.yml --syntax-check
+ansible-playbook playbooks/deploy-monitoring.yml --syntax-check
+ansible-playbook site.yml --limit dev
+ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev
+ansible-playbook playbooks/deploy-monitoring.yml --limit dev
 ```
 
 ## File penting
 
 - `ansible.cfg` -- config default Ansible
-- `site.yml` -- playbook utama yang memanggil roles
+- `site.yml` -- bootstrap Docker, Compose, optional NVM
 - `inventory/hosts.example` -- template inventory yang aman dicommit
 - `inventory/hosts` -- inventory lokal berisi IP asli, di-ignore git
 - `inventory/group_vars/*.yml` -- variable default/per-env
 - `roles/docker/tasks/main.yml` -- install Docker Engine
 - `roles/compose/tasks/main.yml` -- install Docker Compose plugin
 - `roles/nvm_lts/tasks/main.yml` -- install NVM + Node.js LTS
-- `roles/traefik/tasks/main.yml` -- deploy Traefik reverse proxy
-- `roles/traefik/templates/docker-compose.yml.j2` -- template compose Traefik
-- `roles/traefik/templates/dynamic.yml.j2` -- template dynamic config
-- `roles/portainer/tasks/main.yml` -- deploy Portainer
-- `roles/portainer/templates/docker-compose.yml.j2` -- template compose Portainer
+- `roles/portainer_agent/tasks/main.yml` -- deploy Portainer Agent
+- `roles/portainer_agent/templates/docker-compose.yml.j2` -- template compose Portainer Agent
 - `roles/monitoring_stack/tasks/main.yml` -- deploy monitoring stack
 - `roles/monitoring_stack/templates/docker-compose.yml.j2` -- template compose monitoring
 - `roles/monitoring_stack/templates/prometheus.yml.j2` -- template config Prometheus
-- `playbooks/deploy-traefik.yml` -- playbook deploy Traefik
-- `playbooks/deploy-portainer.yml` -- playbook deploy Portainer
+- `playbooks/deploy-portainer-agent.yml` -- playbook deploy Portainer Agent
 - `playbooks/deploy-monitoring.yml` -- playbook deploy monitoring stack
+
+## Akses service
+
+- Portainer Agent: `http://<public-ip>:9001` dari Portainer Server central
+- Grafana: `http://<public-ip>:3000`
+- Prometheus: `http://<public-ip>:9090`
 
 ## Dokumentasi detail
 
-Mulai dari:
-
-```text
-docs/README.md
-```
-
 Provider aktif:
 
-- [docs/docs-aws/README.md](docs/docs-aws/README.md) -- overview provider AWS + roles + playbooks
+- [docs/docs-aws/README.md](docs/docs-aws/README.md)
 
 Workspace infra:
 
@@ -204,9 +167,8 @@ Referensi konsep:
 7. [docs/docs-aws/06-nvm-lts-role.md](docs/docs-aws/06-nvm-lts-role.md)
 8. [docs/docs-aws/07-runbook-from-terraform-output.md](docs/docs-aws/07-runbook-from-terraform-output.md)
 9. [docs/docs-aws/08-ansible-enhancement-checklist.md](docs/docs-aws/08-ansible-enhancement-checklist.md)
-10. [docs/docs-aws/09-traefik-reverse-proxy.md](docs/docs-aws/09-traefik-reverse-proxy.md)
-11. [docs/docs-aws/10-port-forwarding-vs-reverse-proxy.md](docs/docs-aws/10-port-forwarding-vs-reverse-proxy.md)
-12. [docs/docs-aws/11-playbooks-roles-and-jinja-templates.md](docs/docs-aws/11-playbooks-roles-and-jinja-templates.md)
+10. [docs/docs-aws/09-direct-service-access.md](docs/docs-aws/09-direct-service-access.md)
+11. [docs/docs-aws/10-playbooks-roles-and-jinja-templates.md](docs/docs-aws/10-playbooks-roles-and-jinja-templates.md)
 
 Provider coming soon:
 

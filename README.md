@@ -1,6 +1,6 @@
-# AWS IaC Lab
+# Infra Lab
 
-Sandbox Infrastructure as Code untuk AWS.
+Sandbox Infrastructure as Code multi-provider untuk Terraform, Ansible, Docker, dan monitoring stack.
 
 Repo ini dipisah biar scalable:
 - Root README = overview + index
@@ -10,7 +10,7 @@ Repo ini dipisah biar scalable:
 ## Repo Structure (high level)
 
 ```text
-aws-iac-lab/
+infra-lab/
 ├── README.md
 ├── CLAUDE.md
 ├── terraform/
@@ -68,8 +68,8 @@ Provider:
 - [DigitalOcean (coming soon)](ansible/docs/digitalocean/README.md)
 
 Referensi penting:
-- [Port forwarding vs reverse proxy](ansible/docs/docs-aws/10-port-forwarding-vs-reverse-proxy.md)
-- [Playbooks, roles, dan Jinja templates](ansible/docs/docs-aws/11-playbooks-roles-and-jinja-templates.md)
+- [Direct service access](ansible/docs/docs-aws/09-direct-service-access.md)
+- [Playbooks, roles, dan Jinja templates](ansible/docs/docs-aws/10-playbooks-roles-and-jinja-templates.md)
 
 ## Kenapa ada `variables.tf` dan `terraform.tfvars.example` sekaligus?
 
@@ -86,8 +86,8 @@ Setiap workspace punya posture inbound berbeda. Outbound tetap open untuk semua 
 
 ```mermaid
 flowchart LR
-    DEV["dev\nsemua lab ports"] --> D["eksperimen/debug"]
-    QA["qa\n3000, 9090, 9443"] --> Q["validasi observability"]
+    DEV["dev\n3000, 9090, 9001"] --> D["eksperimen/debug"]
+    QA["qa\n3000, 9090"] --> Q["validasi observability"]
     PROD["prod\nextra kosong []"] --> P["hanya default ports"]
 ```
 

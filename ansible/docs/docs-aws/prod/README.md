@@ -21,24 +21,19 @@ flowchart LR
 
     subgraph SG["Security Group\nbasic-ec2-web-ssh-prod"]
       Default["22 SSH\n80 HTTP\n443 HTTPS"]
-      NoExtra["extra_ingress_rules = []\ntidak ada port tambahan"]
+      NoExtra["extra_ingress_rules = []\ntidak ada direct lab ports"]
     end
 
-    subgraph EC2["EC2 prod (x3)"]
+    subgraph EC2["EC2 prod"]
       Docker["Docker Engine"]
-      Traefik["Traefik :80/:443"]
     end
-
-    Outbound["Outbound\nall traffic open"]
 
     Internet --> Default
     Default --> Docker
-    Docker --> Traefik
-    EC2 --> Outbound
-    NoExtra -.->|blocked| Internet
+    NoExtra -.->|direct app ports blocked| Internet
 ```
 
-### Inbound default
+## Inbound default
 
 | Port | Service | CIDR |
 |---:|---|---|
@@ -46,63 +41,24 @@ flowchart LR
 | `80` | HTTP | `0.0.0.0/0` |
 | `443` | HTTPS | `0.0.0.0/0` |
 
-### Extra ingress
+## Extra ingress
 
 ```text
 Tidak ada. extra_ingress_rules = []
 ```
 
-Akses ke Grafana, Portainer, Prometheus, database, dan service internal sebaiknya lewat Traefik reverse proxy via HTTP/HTTPS, bukan direct port.
-
-### Outbound
-
-```text
-All traffic, all protocols, all ports -> 0.0.0.0/0
-```
+Direct app ports seperti `3000`, `9001`, dan `9090` tidak dibuka di prod saat ini.
 
 ## Ansible bootstrap
 
-```mermaid
-sequenceDiagram
-    participant User
-    participant Ansible
-    participant EC2
-
-    User->>Ansible: ansible-playbook site.yml --limit prod
-    Ansible->>EC2: install Docker Engine
-    Ansible->>EC2: install Docker Compose plugin
-    Note over EC2: NVM tidak diinstall (install_nvm_lts=false)
-    User->>Ansible: ansible-playbook playbooks/deploy-traefik.yml --limit prod
-    Ansible->>EC2: deploy Traefik
-```
-
-### Variable prod
-
-`inventory/group_vars/prod.yml`: empty, semua pakai default dari `group_vars/all.yml`.
-
-### Run playbook
-
 ```bash
 ansible-playbook site.yml --limit prod
-ansible-playbook playbooks/deploy-traefik.yml --limit prod
 ```
 
-## Akses service di prod
-
-Karena tidak ada extra direct port, akses service harus lewat Traefik:
-
-```mermaid
-flowchart LR
-    Browser["Browser"] -->|":80/:443"| Traefik["Traefik"]
-    Traefik -->|"/grafana"| Grafana["Grafana :3000\ninternal only"]
-    Traefik -->|"/portainer"| Portainer["Portainer :9443\ninternal only"]
-    Traefik -->|"/prometheus"| Prometheus["Prometheus :9090\ninternal only"]
-```
-
-Service listen di internal Docker network, Traefik route berdasarkan path prefix.
+`inventory/group_vars/prod.yml` kosong, semua pakai default dari `group_vars/all.yml`.
 
 ## Mental model
 
 ```text
-prod = rumah utama, jangan expose port mentah, arahkan lewat reverse proxy
+prod = rumah utama, jangan expose port mentah kecuali sudah ada keputusan akses yang jelas
 ```

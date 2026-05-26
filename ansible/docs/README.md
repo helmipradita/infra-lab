@@ -10,7 +10,7 @@ flowchart TB
     ANSIBLE --> AWS["docs-aws/\nProvider AWS"]
     ANSIBLE --> DO["digitalocean/\nProvider DigitalOcean\ncoming soon"]
 
-    AWS --> DOCS["00-11 numbered docs\nkonsep dan referensi"]
+    AWS --> DOCS["00-10 numbered docs\nkonsep dan referensi"]
     AWS --> DEV["dev/\ninfra workspace dev"]
     AWS --> QA["qa/\ninfra workspace qa"]
     AWS --> PROD["prod/\ninfra workspace prod"]
@@ -28,5 +28,5 @@ flowchart TB
 ## Cara baca
 
 1. Mulai dari provider yang dipakai, misalnya [docs-aws/README.md](docs-aws/README.md)
-2. Baca numbered docs `00` sampai `11` untuk konsep dan referensi
+2. Baca numbered docs `00` sampai `10` untuk konsep dan referensi
 3. Masuk ke workspace folder (`dev/`, `qa/`, `prod/`) untuk detail infra per environment

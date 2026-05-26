@@ -28,7 +28,7 @@ Contoh:
 54.123.45.68
 ```
 
-IP di `inventory/hosts` dipakai untuk dua hal: target SSH Ansible dan host routing Traefik mode IP/path via `inventory_hostname`. Jadi setelah Terraform apply, cukup update file ini saja.
+IP di `inventory/hosts` dipakai sebagai target SSH Ansible. Jadi setelah Terraform apply, cukup update file ini saja.
 
 ### 2) Ganti SSH user atau private key
 
