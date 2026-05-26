@@ -104,25 +104,15 @@ Di `dev`, port lab saat ini mencakup:
 ```text
 3000        Grafana UI
 9090        Prometheus UI
-9000/9443   Portainer
-9080        Promtail metrics
-3100        Loki API
-12345       Grafana Alloy UI
-4317/4318   OTLP gRPC/HTTP
-3200/9095   Tempo HTTP/gRPC
-5432        PostgreSQL
-3306        MySQL
-6379        Redis
-5540        Redis Insight
-5050        pgAdmin
+9001        Portainer Agent
 ```
 
 Posture terbaru per workspace:
 
 ```mermaid
 flowchart LR
-    DEV["dev\nsemua lab ports"] --> DMEAN["eksperimen/debug"]
-    QA["qa\n3000, 9090, 9443"] --> QMEAN["validasi observability/admin UI"]
+    DEV["dev\n3000, 9090, 9001"] --> DMEAN["eksperimen/debug"]
+    QA["qa\n3000, 9090"] --> QMEAN["validasi observability"]
     PROD["prod\nextra_ingress_rules = []"] --> PMEAN["hanya default SSH/HTTP/HTTPS"]
 ```
 
@@ -152,10 +142,7 @@ sequenceDiagram
     ANS->>EC2: install Docker, Compose, optional NVM
 ```
 
-`ansible/inventory/hosts` adalah satu sumber IP runtime untuk:
-
-1. target SSH Ansible
-2. routing Traefik mode IP/path via `inventory_hostname`
+`ansible/inventory/hosts` adalah sumber IP runtime untuk target SSH Ansible.
 
 ## Bootstrap host oleh Ansible
 
@@ -166,7 +153,7 @@ flowchart TB
     ComposeRole["role: compose\ndocker-compose-plugin"]
     NvmRole["role: nvm_lts\noptional NVM + Node.js LTS"]
     Ready["Host siap menjalankan\nDocker Compose workloads"]
-    Apps["App stacks\nTraefik / Portainer / Monitoring\nplaybook terpisah"]
+    Apps["App stacks\nPortainer Agent / Monitoring\nplaybook terpisah"]
 
     Fresh --> DockerRole
     DockerRole --> ComposeRole
@@ -175,7 +162,7 @@ flowchart TB
     Ready -.-> Apps
 ```
 
-Ansible `site.yml` hanya bootstrap host dasar. App/container stack seperti Traefik, Portainer, Grafana, dan Prometheus dijalankan lewat playbook terpisah.
+Ansible `site.yml` hanya bootstrap host dasar. App/container stack seperti Portainer Agent, Grafana, dan Prometheus dijalankan lewat playbook terpisah.
 
 ## FAQ cepat
 
@@ -198,7 +185,7 @@ Terraform tidak install software di dalam host:
 - tidak install Docker Compose
 - tidak install NVM/Node
 - tidak deploy container/app
-- tidak setup Grafana/Prometheus/Portainer/Traefik
+- tidak setup Grafana/Prometheus/Portainer Agent
 
 ### Ansible `site.yml` install apa?
 
@@ -221,15 +208,14 @@ gnupg
 
 Itu bukan app workload, hanya pendukung install Docker repository. Selain itu, `site.yml` tidak menginstall aplikasi host lain.
 
-### Kapan Portainer, Grafana, Prometheus, dan Traefik dibuat?
+### Kapan Portainer Agent, Grafana, dan Prometheus dibuat?
 
 Mereka bukan bagian dari Terraform dan bukan bagian dari `site.yml`.
 
 Mereka dijalankan via playbook Ansible terpisah, misalnya:
 
 ```bash
-ansible-playbook playbooks/deploy-traefik.yml --limit dev
-ansible-playbook playbooks/deploy-portainer.yml --limit dev
+ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev
 ansible-playbook playbooks/deploy-monitoring.yml --limit dev
 ```
 

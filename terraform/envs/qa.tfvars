@@ -17,12 +17,5 @@ extra_ingress_rules = [
     to_port     = 9090
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
-  },
-  {
-    description = "Portainer HTTPS"
-    from_port   = 9443
-    to_port     = 9443
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
   }
 ]

@@ -2,42 +2,30 @@
 
 Panduan ini dipakai untuk eksperimen membuka inbound port Docker service lewat Terraform security group.
 
-> Catatan keamanan: posture sekarang sengaja dibedakan per workspace. `dev` longgar untuk lab, `qa` hanya membuka beberapa UI validasi, dan `prod` tidak membuka extra direct lab ports. Untuk pemakaian serius, ganti SSH/admin ports menjadi IP admin `/32`, VPN CIDR, atau security group source.
+> Catatan keamanan: `dev` sengaja longgar untuk lab. Untuk pemakaian serius, ganti SSH/admin ports menjadi IP admin `/32`, VPN CIDR, atau security group source.
 
-## Port default service
+## Port service yang dipakai saat ini
 
-| Service | Default host port | Protocol | Fungsi | Saran exposure |
+| Service | Host port | Protocol | Fungsi | Saran exposure |
 |---|---:|---|---|---|
-| Grafana | `3000` | TCP | Dashboard UI | Admin only `/32` |
+| Grafana | `3000` | TCP | Metrics UI | Admin only `/32` |
 | Prometheus | `9090` | TCP | Prometheus UI/API | Admin only `/32` atau internal |
-| Promtail | `9080` | TCP | Metrics/status Promtail | Internal |
-| Loki | `3100` | TCP | Loki API | Internal |
-| Node Exporter | `9100` | TCP | Host metrics scrape target | Internal |
-| Grafana Alloy UI | `12345` | TCP | Alloy UI/debug | Admin only `/32` atau internal |
-| OTLP gRPC | `4317` | TCP | OpenTelemetry gRPC receiver | Internal |
-| OTLP HTTP | `4318` | TCP | OpenTelemetry HTTP receiver | Internal |
-| Tempo HTTP | `3200` | TCP | Tempo HTTP endpoint | Internal |
-| Tempo gRPC | `9095` | TCP | Tempo internal gRPC | Internal |
-| PostgreSQL | `5432` | TCP | Database | Jangan public |
-| MySQL | `3306` | TCP | Database | Jangan public |
-| Redis | `6379` | TCP | Cache/database | Jangan public |
-| Redis Insight | `5540` | TCP | Redis Insight UI | Admin only `/32` |
-| pgAdmin | `5050` | TCP | pgAdmin host port umum | Admin only `/32` |
-| Portainer HTTPS | `9443` | TCP | Portainer UI HTTPS | Admin only `/32` |
-| Portainer HTTP legacy | `9000` | TCP | Portainer UI lama | Hindari public |
+| Portainer Agent | `9001` | TCP | Endpoint untuk Portainer Server central | Central Portainer IP `/32`; dev sementara boleh lab-open |
+
+Portainer Server UI tidak dipasang di EC2 target. EC2 target hanya menjalankan Portainer Agent.
 
 ## Terraform config yang dipakai
 
 Port tambahan disimpan di `extra_ingress_rules` pada file:
 
-- `envs/dev.tfvars` -> banyak lab ports untuk eksperimen
-- `envs/qa.tfvars` -> hanya Grafana, Prometheus, dan Portainer HTTPS
+- `envs/dev.tfvars` -> Grafana, Prometheus, Portainer Agent
+- `envs/qa.tfvars` -> Grafana dan Prometheus saja
 - `envs/prod.tfvars` -> kosong, tidak ada extra direct lab ports
 
 ```mermaid
 flowchart LR
-    DEV["dev.tfvars\nextra lengkap"] --> DEVUSE["lab/debug"]
-    QA["qa.tfvars\n3000, 9090, 9443"] --> QUSE["validasi UI penting"]
+    DEV["dev.tfvars\n3000, 9090, 9001"] --> DEVUSE["lab/debug"]
+    QA["qa.tfvars\n3000, 9090"] --> QUSE["validasi observability"]
     PROD["prod.tfvars\n[]"] --> PUSE["surface kecil"]
 ```
 
@@ -69,7 +57,7 @@ curl -4 ifconfig.me
 
 Jalankan dari folder `terraform/`.
 
-### 1. Format dan validate
+### Format dan validate
 
 ```bash
 terraform fmt
@@ -82,7 +70,7 @@ Expected:
 Success! The configuration is valid.
 ```
 
-### 2. Plan dev
+### Plan dev
 
 ```bash
 terraform workspace select dev
@@ -93,25 +81,11 @@ Expected di output plan:
 
 - Security group punya inbound bawaan `22`, `80`, `443`.
 - Security group punya inbound tambahan:
-  - `3000`
-  - `9090`
-  - `9080`
-  - `3100`
-  - `9100`
-  - `12345`
-  - `4317`
-  - `4318`
-  - `3200`
-  - `9095`
-  - `5432`
-  - `3306`
-  - `6379`
-  - `5540`
-  - `5050`
-  - `9443`
-  - `9000`
+  - `3000` Grafana UI
+  - `9090` Prometheus UI
+  - `9001` Portainer Agent
 
-### 3. Plan qa
+### Plan qa
 
 ```bash
 terraform workspace select qa
@@ -127,9 +101,8 @@ Expected untuk `qa`:
 - extra inbound hanya:
   - `3000` Grafana UI
   - `9090` Prometheus UI
-  - `9443` Portainer HTTPS
 
-### 4. Plan prod
+### Plan prod
 
 ```bash
 terraform workspace select prod
@@ -143,24 +116,9 @@ Expected untuk `prod`:
 - `enable_eip = true`
 - Ada resource EIP dan EIP association.
 - default inbound tetap `22`, `80`, `443`
-- `extra_ingress_rules = []`, jadi tidak ada direct lab ports seperti Grafana, Prometheus, database, Redis, atau Portainer.
+- `extra_ingress_rules = []`
 
 ## Test koneksi setelah apply
-
-Pilih test sesuai workspace. Jangan harapkan semua port `dev` reachable di `qa` atau `prod`, karena memang sudah dibedakan.
-
-```mermaid
-flowchart TB
-    Test["Test port"]
-    Test --> Dev["dev\ncek semua lab ports"]
-    Test --> QA["qa\ncek 3000, 9090, 9443"]
-    Test --> Prod["prod\ncek 80/443 atau app via reverse proxy"]
-
-    Dev --> DevFail["Port database/cache bisa reachable\njika service listen"]
-    QA --> QaFail["DB/Redis/OTLP harus timeout\nkarena tidak dibuka SG"]
-    Prod --> ProdFail["Extra lab ports harus timeout\nkarena extra_ingress_rules kosong"]
-```
-
 
 Ambil public IP dari output Terraform:
 
@@ -179,87 +137,52 @@ export EC2_IP="x.x.x.x"
 ```bash
 curl -I http://$EC2_IP:3000
 curl -I http://$EC2_IP:9090
-curl -I http://$EC2_IP:9080
-curl -I http://$EC2_IP:3100/ready
-curl -I http://$EC2_IP:9100/metrics
-curl -I http://$EC2_IP:12345
-curl -I http://$EC2_IP:3200/ready
-curl -I http://$EC2_IP:5540
-curl -I http://$EC2_IP:5050
-curl -k -I https://$EC2_IP:9443
-curl -I http://$EC2_IP:9000
+curl -I http://$EC2_IP:9090/targets
+curl -I http://$EC2_IP:9001
 ```
 
 Expected:
 
 - Kalau container/service belum jalan: connection refused atau timeout.
 - Kalau security group masih ketutup: timeout.
-- Kalau security group terbuka dan service jalan: HTTP status seperti `200`, `302`, `401`, `404`, atau service-specific response.
-
-### TCP database/cache
-
-```bash
-nc -vz $EC2_IP 5432
-nc -vz $EC2_IP 3306
-nc -vz $EC2_IP 6379
-nc -vz $EC2_IP 4317
-nc -vz $EC2_IP 4318
-nc -vz $EC2_IP 9095
-```
-
-Expected:
-
-- `succeeded` berarti port reachable dan ada listener.
-- `connection refused` berarti inbound sampai ke instance tapi service belum listen.
-- `timed out` biasanya security group/NACL/routing/firewall OS belum mengizinkan.
+- Kalau security group terbuka dan service jalan: HTTP status seperti `200`, `204`, `302`, `401`, `404`, atau service-specific response.
 
 ## Test listener di EC2
 
 SSH ke instance:
 
 ```bash
-ssh -i /path/to/key.pem ubuntu@$EC2_IP
+ssh -i ~/.ssh/your-aws-key-pair ubuntu@$EC2_IP
 ```
 
-Cek port yang listen:
+Cek listener:
 
 ```bash
 sudo ss -tulpn
 ```
 
-Cek Docker port publish:
+Cek container:
 
 ```bash
-docker ps --format 'table {{.Names}}\t{{.Ports}}'
+docker container ls
 ```
 
-## Saran mode aman setelah eksperimen
+Expected container setelah Ansible deploy:
 
-Untuk `prod`, sebaiknya expose public hanya:
+```text
+portainer-agent
+prometheus
+grafana
+node-exporter
+cadvisor
+```
 
-- `80`
-- `443`
+## Catatan keamanan
 
-Lalu ubah port ini menjadi admin-only `/32` atau internal:
+Portainer Agent `9001` di `dev` boleh sementara `0.0.0.0/0` untuk lab karena Portainer Server central berjalan di device local dan public IP bisa berubah.
 
-- `22`
-- `3000`
-- `9090`
-- `5540`
-- `5050`
-- `9443`
-- `9000`
+Untuk setup yang lebih aman, ganti ke:
 
-Dan jangan buka public:
-
-- `9080`
-- `3100`
-- `9100`
-- `12345`
-- `4317`
-- `4318`
-- `3200`
-- `9095`
-- `5432`
-- `3306`
-- `6379`
+```hcl
+cidr_blocks = ["IP_KAMU/32"]
+```

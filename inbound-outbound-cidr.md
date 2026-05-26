@@ -290,16 +290,11 @@ Contoh:
 cidr_blocks = ["36.72.10.55/32"]
 ```
 
-Untuk port sensitif seperti ini sebaiknya jangan `0.0.0.0/0`:
+Untuk port sensitif seperti ini sebaiknya jangan `0.0.0.0/0` di luar lab:
 
 ```text
 22 SSH
-5432 PostgreSQL
-3306 MySQL
-6379 Redis
-9443 Portainer
-5050 pgAdmin
-5540 Redis Insight
+9001 Portainer Agent
 9090 Prometheus
 3000 Grafana
 ```
@@ -313,11 +308,11 @@ Project ini sekarang membedakan inbound per workspace:
 ```mermaid
 flowchart TB
     subgraph DEV["dev"]
-      DevAll["Extra: semua lab ports\n3000, 9090, 9080, 3100, 9100\n12345, 4317, 4318, 3200, 9095\n5432, 3306, 6379, 5540, 5050\n9443, 9000"]
+      DevAll["Extra: 3000 Grafana\n9090 Prometheus\n9001 Portainer Agent"]
     end
 
     subgraph QA["qa"]
-      QaOnly["Extra: hanya\n3000 Grafana\n9090 Prometheus\n9443 Portainer HTTPS"]
+      QaOnly["Extra: 3000 Grafana\n9090 Prometheus"]
     end
 
     subgraph PROD["prod"]
@@ -326,8 +321,8 @@ flowchart TB
 ```
 
 ```text
-dev  = longgar, semua lab ports terbuka
-qa   = sedang, hanya observability/admin UI penting
+dev  = lab, hanya port yang sedang dipakai dibuka
+qa   = sedang, hanya observability UI
 prod = ketat, tidak ada extra direct lab ports
 ```
 

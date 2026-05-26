@@ -15,13 +15,13 @@ AWS_PROFILE=personal terraform plan -var-file=envs/dev.tfvars
 ## Setup profile baru
 
 ```bash
-aws configure --profile aws-iac-lab
+aws configure --profile infra-lab
 ```
 
 Lalu test:
 
 ```bash
-AWS_PROFILE=aws-iac-lab aws sts get-caller-identity
+AWS_PROFILE=infra-lab aws sts get-caller-identity
 ```
 
 ## Pola run command
