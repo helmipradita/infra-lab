@@ -11,16 +11,3 @@ docker_apt_arch: amd64
 # Versi NVM dan alias Node.js default.
 nvm_version: v0.40.3
 node_lts_alias: "lts/*"
-
-# Network Docker bersama untuk reverse proxy dan aplikasi.
-traefik_network_name: traefik_public
-
-# Folder remote untuk stack Traefik.
-traefik_dir: /opt/traefik
-
-# Kosong berarti pakai mode IP/path seperti /grafana dan /portainer.
-traefik_domain: ""
-
-traefik_dashboard_enabled: true
-traefik_metrics_enabled: true
-traefik_metrics_port: 8082

@@ -1,9 +1,0 @@
----
-# Deploy Traefik sebagai reverse proxy utama untuk service Docker.
-- name: Deploy Traefik reverse proxy
-  hosts: ec2
-  become: true
-  gather_facts: false
-
-  roles:
-    - role: traefik

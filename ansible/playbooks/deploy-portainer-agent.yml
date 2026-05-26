@@ -1,0 +1,9 @@
+---
+# Deploy Portainer Agent untuk dikelola dari Portainer Server central.
+- name: Deploy Portainer Agent
+  hosts: ec2
+  become: true
+  gather_facts: false
+
+  roles:
+    - role: portainer_agent
