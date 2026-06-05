@@ -233,6 +233,7 @@ ansible-playbook playbooks/deploy-monitoring.yml --limit dev
 10. [09-docker-service-ports-and-test-cases.md](09-docker-service-ports-and-test-cases.md)
 11. [10-dev-workspace-current-config.md](10-dev-workspace-current-config.md)
 12. [11-workspace-network-posture.md](11-workspace-network-posture.md)
+13. [12-cloudflare-dns-automation.md](12-cloudflare-dns-automation.md)
 
 ## Scope
 
