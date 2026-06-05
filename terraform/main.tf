@@ -27,7 +27,7 @@ resource "aws_security_group" "web_ssh" {
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = var.ssh_cidr_blocks
+    cidr_blocks = local.effective_ssh_cidr_blocks
   }
 
   ingress {
@@ -47,7 +47,7 @@ resource "aws_security_group" "web_ssh" {
   }
 
   dynamic "ingress" {
-    for_each = var.extra_ingress_rules
+    for_each = local.effective_extra_ingress_rules
 
     content {
       description = ingress.value.description

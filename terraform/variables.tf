@@ -33,9 +33,14 @@ variable "security_group_name" {
   default = "basic-ec2-web-ssh"
 }
 
-variable "ssh_cidr_blocks" {
+variable "trusted_cidr_blocks" {
   type    = list(string)
   default = ["0.0.0.0/0"]
+}
+
+variable "ssh_cidr_blocks" {
+  type    = list(string)
+  default = null
 }
 
 variable "http_cidr_blocks" {
@@ -74,7 +79,7 @@ variable "extra_ingress_rules" {
     from_port   = number
     to_port     = number
     protocol    = string
-    cidr_blocks = list(string)
+    cidr_blocks = optional(list(string))
   }))
   default = []
 }
