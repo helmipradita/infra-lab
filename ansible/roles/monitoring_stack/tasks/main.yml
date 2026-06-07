@@ -29,6 +29,24 @@
     dest: /opt/monitoring/provisioning/datasources/prometheus.yml
     mode: "0644"
 
+- name: Buat folder provisioning dashboard Grafana
+  file:
+    path: /opt/monitoring/provisioning/dashboards
+    state: directory
+    mode: "0755"
+
+- name: Render provider dashboard cAdvisor untuk Grafana
+  template:
+    src: dashboards/cadvisor.yml.j2
+    dest: /opt/monitoring/provisioning/dashboards/cadvisor.yml
+    mode: "0644"
+
+- name: Render dashboard cAdvisor Docker Insights
+  template:
+    src: dashboards/cadvisor-dashboard.json.j2
+    dest: /opt/monitoring/provisioning/dashboards/cadvisor-dashboard.json
+    mode: "0644"
+
 - name: Jalankan monitoring stack
   command: docker compose up -d
   args:

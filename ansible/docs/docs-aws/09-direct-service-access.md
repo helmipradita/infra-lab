@@ -60,11 +60,13 @@ Semua target harus `UP`.
 
 ## Grafana
 
-Grafana diprovision otomatis dengan datasource Prometheus saat playbook monitoring dijalankan.
+Grafana diprovision otomatis dengan datasource Prometheus dan dashboard cAdvisor Docker Insights saat playbook monitoring dijalankan.
 
 ```mermaid
 flowchart LR
     Grafana["Grafana :3000"] --> PromDS["Datasource\nPrometheus"]
+    Grafana --> Dash["Dashboard\ncAdvisor Docker Insights"]
+    Dash --> PromDS
     PromDS --> Prometheus["prometheus:9090\ninternal Docker network"]
     Prometheus --> NodeExporter["node-exporter:9100"]
     Prometheus --> CAdvisor["cadvisor:8080"]
@@ -74,6 +76,8 @@ File provisioning dirender ke server:
 
 ```text
 /opt/monitoring/provisioning/datasources/prometheus.yml
+/opt/monitoring/provisioning/dashboards/cadvisor.yml
+/opt/monitoring/provisioning/dashboards/cadvisor-dashboard.json
 ```
 
 Datasource yang muncul di Grafana:
@@ -85,4 +89,11 @@ URL: http://prometheus:9090
 Default: true
 ```
 
-Dashboard masih bisa diimport manual dari UI Grafana, tetapi koneksi datasource Prometheus tidak perlu dibuat manual lagi.
+Dashboard yang muncul di Grafana:
+
+```text
+Title: cAdvisor Docker Insights
+UID: cadvisor-docker-insights
+```
+
+Memory panel memakai `container_memory_working_set_bytes` tanpa `rate()` karena memory adalah gauge, bukan counter.

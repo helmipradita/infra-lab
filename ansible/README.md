@@ -14,6 +14,7 @@ Current setup:
 - Deploy Portainer Agent di port `9001` untuk dikelola dari Portainer Server central di device local
 - Deploy monitoring stack direct: Grafana `3000`, Prometheus `9090`, Node Exporter, cAdvisor
 - Provision datasource Prometheus otomatis di Grafana
+- Provision dashboard cAdvisor Docker Insights otomatis di Grafana
 
 ## Flow Terraform ke Ansible
 
@@ -174,11 +175,13 @@ ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev
 - Grafana: `http://<public-ip>:3000`
 - Prometheus: `http://<public-ip>:9090`
 
-Grafana otomatis mendapat datasource Prometheus setelah `make ansible-dev-monitoring` berjalan.
+Grafana otomatis mendapat datasource Prometheus dan dashboard cAdvisor Docker Insights setelah `make ansible-dev-monitoring` berjalan.
 
 ```mermaid
 flowchart LR
     Grafana["Grafana :3000"] --> DS["Datasource Prometheus\nuid: prometheus"]
+    Grafana --> Dash["Dashboard\ncAdvisor Docker Insights"]
+    Dash --> DS
     DS --> Prom["prometheus:9090\nDocker network internal"]
 ```
 

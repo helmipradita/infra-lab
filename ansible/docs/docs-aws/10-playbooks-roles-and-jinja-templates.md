@@ -90,8 +90,11 @@ Task utama:
 3. render konfigurasi Prometheus
 4. membuat folder provisioning datasource Grafana
 5. render datasource Prometheus untuk Grafana
-6. menjalankan `docker compose up -d`
-7. menampilkan status compose
+6. membuat folder provisioning dashboard Grafana
+7. render provider dashboard cAdvisor untuk Grafana
+8. render dashboard cAdvisor Docker Insights
+9. menjalankan `docker compose up -d`
+10. menampilkan status compose
 
 ### `ansible/roles/monitoring_stack/templates/docker-compose.yml.j2`
 
@@ -102,11 +105,12 @@ Template menjalankan:
 - `node-exporter` internal Docker network
 - `cadvisor` internal Docker network
 
-Grafana juga mount folder provisioning datasource:
+Grafana juga mount folder provisioning datasource dan dashboard:
 
 ```yaml
 volumes:
   - ./provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+  - ./provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
 ```
 
 ### `ansible/roles/monitoring_stack/templates/datasources/prometheus.yml.j2`
@@ -130,6 +134,37 @@ flowchart LR
     Template["datasources/prometheus.yml.j2"] --> Rendered["/opt/monitoring/provisioning/datasources/prometheus.yml"]
     Rendered --> Mount["/etc/grafana/provisioning/datasources"]
     Mount --> Grafana["Grafana auto-load datasource"]
+```
+
+### `ansible/roles/monitoring_stack/templates/dashboards/cadvisor.yml.j2`
+
+Template ini membuat dashboard provider agar Grafana membaca file JSON dashboard dari folder provisioning.
+
+```yaml
+apiVersion: 1
+
+providers:
+  - name: cAdvisor Docker Insights
+    type: file
+    options:
+      path: /etc/grafana/provisioning/dashboards
+```
+
+### `ansible/roles/monitoring_stack/templates/dashboards/cadvisor-dashboard.json.j2`
+
+Template ini membuat dashboard `cAdvisor Docker Insights` otomatis di Grafana dengan datasource UID `prometheus`.
+
+```text
+UID: cadvisor-docker-insights
+Datasource UID: prometheus
+```
+
+```mermaid
+flowchart LR
+    Provider["dashboards/cadvisor.yml.j2"] --> Folder["/etc/grafana/provisioning/dashboards"]
+    Dashboard["cadvisor-dashboard.json.j2"] --> Folder
+    Folder --> Grafana["Grafana auto-load dashboard"]
+    Grafana --> Prometheus["Datasource uid: prometheus"]
 ```
 
 ### `ansible/roles/monitoring_stack/templates/prometheus.yml.j2`
