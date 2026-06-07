@@ -88,8 +88,10 @@ Task utama:
 1. membuat folder `/opt/monitoring`
 2. render compose monitoring
 3. render konfigurasi Prometheus
-4. menjalankan `docker compose up -d`
-5. menampilkan status compose
+4. membuat folder provisioning datasource Grafana
+5. render datasource Prometheus untuk Grafana
+6. menjalankan `docker compose up -d`
+7. menampilkan status compose
 
 ### `ansible/roles/monitoring_stack/templates/docker-compose.yml.j2`
 
@@ -99,6 +101,36 @@ Template menjalankan:
 - `grafana` direct port `3000`
 - `node-exporter` internal Docker network
 - `cadvisor` internal Docker network
+
+Grafana juga mount folder provisioning datasource:
+
+```yaml
+volumes:
+  - ./provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+```
+
+### `ansible/roles/monitoring_stack/templates/datasources/prometheus.yml.j2`
+
+Template ini membuat datasource Prometheus otomatis di Grafana.
+
+```yaml
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    uid: prometheus
+    url: http://prometheus:9090
+    isDefault: true
+```
+
+```mermaid
+flowchart LR
+    Template["datasources/prometheus.yml.j2"] --> Rendered["/opt/monitoring/provisioning/datasources/prometheus.yml"]
+    Rendered --> Mount["/etc/grafana/provisioning/datasources"]
+    Mount --> Grafana["Grafana auto-load datasource"]
+```
 
 ### `ansible/roles/monitoring_stack/templates/prometheus.yml.j2`
 

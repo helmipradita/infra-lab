@@ -17,6 +17,18 @@
     dest: /opt/monitoring/prometheus.yml
     mode: "0644"
 
+- name: Buat folder provisioning datasource Grafana
+  file:
+    path: /opt/monitoring/provisioning/datasources
+    state: directory
+    mode: "0755"
+
+- name: Render datasource Prometheus untuk Grafana
+  template:
+    src: datasources/prometheus.yml.j2
+    dest: /opt/monitoring/provisioning/datasources/prometheus.yml
+    mode: "0644"
+
 - name: Jalankan monitoring stack
   command: docker compose up -d
   args:

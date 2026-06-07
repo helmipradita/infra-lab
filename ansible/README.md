@@ -13,6 +13,7 @@ Current setup:
 - Optional install NVM + Node.js LTS per environment
 - Deploy Portainer Agent di port `9001` untuk dikelola dari Portainer Server central di device local
 - Deploy monitoring stack direct: Grafana `3000`, Prometheus `9090`, Node Exporter, cAdvisor
+- Provision datasource Prometheus otomatis di Grafana
 
 ## Flow Terraform ke Ansible
 
@@ -99,25 +100,54 @@ Tempel IP ke:
 ansible/inventory/hosts
 ```
 
-Bootstrap dan deploy stack:
+Bootstrap dan deploy stack dari root repo:
 
 ```bash
-cd ../ansible
-ansible-playbook site.yml --limit dev
-ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev
-ansible-playbook playbooks/deploy-monitoring.yml --limit dev
+make ansible-dev-ping
+make ansible-dev-syntax
+make ansible-dev-deploy
 ```
+
+Target `ansible-dev-deploy` menjalankan `site.yml`, lalu monitoring stack, lalu Portainer Agent.
+
+```mermaid
+flowchart LR
+    Ping["make ansible-dev-ping\ncek SSH inventory dev"] --> Syntax["make ansible-dev-syntax\ncek YAML playbook"]
+    Syntax --> Deploy["make ansible-dev-deploy"]
+    Deploy --> Bootstrap["make ansible-dev-bootstrap\nsite.yml"]
+    Deploy --> Monitoring["make ansible-dev-monitoring\nGrafana + Prometheus"]
+    Deploy --> Portainer["make ansible-dev-portainer\nPortainer Agent"]
+```
+
+## Makefile target dev
+
+| Target | Command yang dijalankan | Fungsi |
+|---|---|---|
+| `make ansible-dev-ping` | `ansible dev -m ping` | Cek koneksi SSH ke inventory group `dev` |
+| `make ansible-dev-syntax` | `ansible-playbook ... --syntax-check` | Cek syntax semua playbook utama |
+| `make ansible-dev-bootstrap` | `ansible-playbook site.yml --limit dev` | Install Docker, Compose, dan NVM LTS untuk dev |
+| `make ansible-dev-monitoring` | `ansible-playbook playbooks/deploy-monitoring.yml --limit dev` | Deploy Grafana, Prometheus, Node Exporter, cAdvisor |
+| `make ansible-dev-portainer` | `ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev` | Deploy Portainer Agent |
+| `make ansible-dev-deploy` | bootstrap -> monitoring -> portainer | Full deploy Ansible dev |
 
 ## Use case umum
 
 ```bash
-ansible dev -m ping
-ansible-playbook site.yml --syntax-check
-ansible-playbook playbooks/deploy-portainer-agent.yml --syntax-check
-ansible-playbook playbooks/deploy-monitoring.yml --syntax-check
+make ansible-dev-ping
+make ansible-dev-syntax
+make ansible-dev-bootstrap
+make ansible-dev-monitoring
+make ansible-dev-portainer
+make ansible-dev-deploy
+```
+
+Raw Ansible command tetap bisa dipakai jika perlu debug langsung:
+
+```bash
+cd ansible
 ansible-playbook site.yml --limit dev
-ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev
 ansible-playbook playbooks/deploy-monitoring.yml --limit dev
+ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev
 ```
 
 ## File penting
@@ -140,9 +170,17 @@ ansible-playbook playbooks/deploy-monitoring.yml --limit dev
 
 ## Akses service
 
-- Portainer Agent: `http://<public-ip>:9001` dari Portainer Server central
+- Portainer Agent: `https://<public-ip>:9001` dari Portainer Server central
 - Grafana: `http://<public-ip>:3000`
 - Prometheus: `http://<public-ip>:9090`
+
+Grafana otomatis mendapat datasource Prometheus setelah `make ansible-dev-monitoring` berjalan.
+
+```mermaid
+flowchart LR
+    Grafana["Grafana :3000"] --> DS["Datasource Prometheus\nuid: prometheus"]
+    DS --> Prom["prometheus:9090\nDocker network internal"]
+```
 
 ## Dokumentasi detail
 

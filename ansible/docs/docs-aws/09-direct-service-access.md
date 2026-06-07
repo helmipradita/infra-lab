@@ -60,4 +60,29 @@ Semua target harus `UP`.
 
 ## Grafana
 
-Grafana tidak diprovision otomatis dengan datasource atau dashboard. Integrasi datasource dan dashboard dilakukan manual dari UI Grafana.
+Grafana diprovision otomatis dengan datasource Prometheus saat playbook monitoring dijalankan.
+
+```mermaid
+flowchart LR
+    Grafana["Grafana :3000"] --> PromDS["Datasource\nPrometheus"]
+    PromDS --> Prometheus["prometheus:9090\ninternal Docker network"]
+    Prometheus --> NodeExporter["node-exporter:9100"]
+    Prometheus --> CAdvisor["cadvisor:8080"]
+```
+
+File provisioning dirender ke server:
+
+```text
+/opt/monitoring/provisioning/datasources/prometheus.yml
+```
+
+Datasource yang muncul di Grafana:
+
+```text
+Name: Prometheus
+UID: prometheus
+URL: http://prometheus:9090
+Default: true
+```
+
+Dashboard masih bisa diimport manual dari UI Grafana, tetapi koneksi datasource Prometheus tidak perlu dibuat manual lagi.
