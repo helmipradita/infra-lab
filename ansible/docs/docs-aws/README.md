@@ -69,6 +69,30 @@ flowchart LR
 | `playbooks/deploy-portainer-agent.yml` | Deploy Portainer Agent | `ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev` |
 | `playbooks/deploy-monitoring.yml` | Deploy monitoring stack | `ansible-playbook playbooks/deploy-monitoring.yml --limit dev` |
 
+## Makefile quick reference
+
+Dari root repo, target dev tersedia sebagai shortcut command Ansible:
+
+```bash
+make ansible-dev-ping
+make ansible-dev-syntax
+make ansible-dev-bootstrap
+make ansible-dev-monitoring
+make ansible-dev-portainer
+make ansible-dev-deploy
+```
+
+```mermaid
+flowchart LR
+    DevPing["ansible-dev-ping"] --> DevSyntax["ansible-dev-syntax"]
+    DevSyntax --> DevDeploy["ansible-dev-deploy"]
+    DevDeploy --> Site["site.yml\nDocker + Compose + NVM"]
+    DevDeploy --> Monitoring["deploy-monitoring.yml\nGrafana + Prometheus + Exporters"]
+    DevDeploy --> Agent["deploy-portainer-agent.yml\nPortainer Agent"]
+```
+
+Detail target lihat [../../README.md](../../README.md).
+
 ## Direct service URLs
 
 ```text

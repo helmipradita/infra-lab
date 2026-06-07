@@ -71,6 +71,31 @@ Referensi penting:
 - [Direct service access](ansible/docs/docs-aws/09-direct-service-access.md)
 - [Playbooks, roles, dan Jinja templates](ansible/docs/docs-aws/10-playbooks-roles-and-jinja-templates.md)
 
+## Quick Start Ansible via Makefile
+
+Setelah Terraform membuat EC2 dan `ansible/inventory/hosts` berisi IP dev yang benar, jalankan shortcut dari root repo:
+
+```bash
+make ansible-dev-ping
+make ansible-dev-syntax
+make ansible-dev-deploy
+```
+
+Target `ansible-dev-deploy` menjalankan bootstrap host, monitoring stack, lalu Portainer Agent.
+
+```mermaid
+flowchart LR
+    TF["terraform output\npublic/eip IP"] --> INV["update\nansible/inventory/hosts"]
+    INV --> PING["make ansible-dev-ping"]
+    PING --> SYNTAX["make ansible-dev-syntax"]
+    SYNTAX --> DEPLOY["make ansible-dev-deploy"]
+    DEPLOY --> BOOT["site.yml\nDocker + Compose + NVM dev"]
+    DEPLOY --> MON["deploy-monitoring.yml\nGrafana + Prometheus"]
+    DEPLOY --> PORT["deploy-portainer-agent.yml\nPortainer Agent"]
+```
+
+Detail target ada di [ansible/README.md](ansible/README.md).
+
 ## Kenapa ada `variables.tf` dan `terraform.tfvars.example` sekaligus?
 
 Singkat:

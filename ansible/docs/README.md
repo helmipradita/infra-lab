@@ -30,3 +30,22 @@ flowchart TB
 1. Mulai dari provider yang dipakai, misalnya [docs-aws/README.md](docs-aws/README.md)
 2. Baca numbered docs `00` sampai `10` untuk konsep dan referensi
 3. Masuk ke workspace folder (`dev/`, `qa/`, `prod/`) untuk detail infra per environment
+4. Untuk shortcut deploy dev, baca [../README.md](../README.md#makefile-target-dev)
+
+## Shortcut Makefile dev
+
+Target Makefile dev berjalan dari root repo dan membungkus command Ansible yang ada.
+
+```bash
+make ansible-dev-ping
+make ansible-dev-deploy
+```
+
+```mermaid
+flowchart LR
+    Root["root repo\nMakefile"] --> Ping["ansible-dev-ping"]
+    Root --> Deploy["ansible-dev-deploy"]
+    Deploy --> Site["site.yml"]
+    Deploy --> Monitoring["deploy-monitoring.yml"]
+    Deploy --> Portainer["deploy-portainer-agent.yml"]
+```
