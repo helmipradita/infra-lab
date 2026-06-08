@@ -183,6 +183,15 @@ UID: cadvisor-docker-insights
 Datasource UID: prometheus
 ```
 
+Dashboard menampilkan ringkasan dasar container:
+
+- jumlah container berjalan
+- pemakaian CPU
+- pemakaian memory dan cache
+- traffic network receive/send
+- disk I/O read/write
+- activity container
+
 ```mermaid
 flowchart LR
     Provider["dashboards/cadvisor.yml.j2"] --> Folder["/etc/grafana/provisioning/dashboards"]
@@ -238,6 +247,10 @@ Contoh query di Grafana Explore:
 Target scrape Prometheus:
 
 ```yaml
+global:
+  scrape_interval: {{ prometheus_scrape_interval }}
+  evaluation_interval: {{ prometheus_evaluation_interval }}
+
 scrape_configs:
   - job_name: prometheus
     static_configs:
@@ -254,6 +267,8 @@ scrape_configs:
       - targets:
           - cadvisor:8080
 ```
+
+Nilai `prometheus_scrape_interval` dan `prometheus_evaluation_interval` berasal dari `inventory/group_vars/all.yml` dan bisa dioverride per env. Default lab saat ini `5s` agar perubahan metrik terasa near real-time, dengan tradeoff scrape/storage lebih berat.
 
 ## Validasi
 

@@ -12,6 +12,10 @@ docker_apt_arch: amd64
 nvm_version: v0.40.3
 node_lts_alias: "lts/*"
 
+# Interval scrape dan evaluasi Prometheus.
+prometheus_scrape_interval: "5s"
+prometheus_evaluation_interval: "5s"
+
 # Docker Compose resource limits default untuk lab 2 vCPU / ~4 GiB RAM.
 docker_compose_resource_limits_enabled: true
 
