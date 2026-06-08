@@ -151,13 +151,26 @@ ansible-playbook playbooks/deploy-monitoring.yml --limit dev
 ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev
 ```
 
+## Resource limit container
+
+Docker Compose resource limit dikontrol dari `inventory/group_vars/all.yml` lewat `docker_compose_resource_limits`. Default saat ini disesuaikan untuk lab 2 vCPU / sekitar 4 GiB RAM.
+
+Jika instance size berubah, override full map di `inventory/group_vars/<env>.yml`. Jika perlu mematikan limit untuk env tertentu, set `docker_compose_resource_limits_enabled: false`.
+
+Cek hasil runtime setelah deploy:
+
+```bash
+docker stats --no-stream
+docker inspect grafana --format '{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}}'
+```
+
 ## File penting
 
 - `ansible.cfg` -- config default Ansible
 - `site.yml` -- bootstrap Docker, Compose, optional NVM
 - `inventory/hosts.example` -- template inventory yang aman dicommit
 - `inventory/hosts` -- inventory lokal berisi IP asli, di-ignore git
-- `inventory/group_vars/*.yml` -- variable default/per-env
+- `inventory/group_vars/*.yml` -- variable default/per-env, termasuk Docker Compose resource limits
 - `roles/docker/tasks/main.yml` -- install Docker Engine
 - `roles/compose/tasks/main.yml` -- install Docker Compose plugin
 - `roles/nvm_lts/tasks/main.yml` -- install NVM + Node.js LTS

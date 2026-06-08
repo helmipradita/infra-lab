@@ -3,6 +3,10 @@ services:
     image: portainer/agent:latest
     container_name: portainer-agent
     restart: unless-stopped
+{% if docker_compose_resource_limits_enabled | bool %}
+    mem_limit: "{{ docker_compose_resource_limits['portainer-agent'].mem_limit }}"
+    cpus: "{{ docker_compose_resource_limits['portainer-agent'].cpus }}"
+{% endif %}
     ports:
       - "9001:9001"
     volumes:

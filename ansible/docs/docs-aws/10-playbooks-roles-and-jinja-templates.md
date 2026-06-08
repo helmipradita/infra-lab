@@ -119,6 +119,15 @@ volumes:
   - ./provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
 ```
 
+Template ini juga merender Docker resource limit jika `docker_compose_resource_limits_enabled: true`:
+
+```yaml
+mem_limit: "{{ docker_compose_resource_limits['grafana'].mem_limit }}"
+cpus: "{{ docker_compose_resource_limits['grafana'].cpus }}"
+```
+
+Nilai limit berasal dari `inventory/group_vars/all.yml` dan bisa dioverride per env.
+
 ### `ansible/roles/monitoring_stack/templates/datasources/prometheus.yml.j2`
 
 Template ini membuat datasource Prometheus dan Loki otomatis di Grafana.

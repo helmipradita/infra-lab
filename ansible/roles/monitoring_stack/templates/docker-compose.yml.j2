@@ -3,6 +3,10 @@ services:
     image: prom/prometheus:latest
     container_name: prometheus
     restart: unless-stopped
+{% if docker_compose_resource_limits_enabled | bool %}
+    mem_limit: "{{ docker_compose_resource_limits['prometheus'].mem_limit }}"
+    cpus: "{{ docker_compose_resource_limits['prometheus'].cpus }}"
+{% endif %}
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
@@ -15,6 +19,10 @@ services:
     image: grafana/grafana:latest
     container_name: grafana
     restart: unless-stopped
+{% if docker_compose_resource_limits_enabled | bool %}
+    mem_limit: "{{ docker_compose_resource_limits['grafana'].mem_limit }}"
+    cpus: "{{ docker_compose_resource_limits['grafana'].cpus }}"
+{% endif %}
     volumes:
       - grafana_data:/var/lib/grafana
       - ./provisioning/datasources:/etc/grafana/provisioning/datasources:ro
@@ -28,6 +36,10 @@ services:
     image: grafana/loki:latest
     container_name: loki
     restart: unless-stopped
+{% if docker_compose_resource_limits_enabled | bool %}
+    mem_limit: "{{ docker_compose_resource_limits['loki'].mem_limit }}"
+    cpus: "{{ docker_compose_resource_limits['loki'].cpus }}"
+{% endif %}
     command:
       - -config.file=/etc/loki/loki.yml
     volumes:
@@ -40,6 +52,10 @@ services:
     image: grafana/alloy:latest
     container_name: alloy
     restart: unless-stopped
+{% if docker_compose_resource_limits_enabled | bool %}
+    mem_limit: "{{ docker_compose_resource_limits['alloy'].mem_limit }}"
+    cpus: "{{ docker_compose_resource_limits['alloy'].cpus }}"
+{% endif %}
     command:
       - run
       - /etc/alloy/config.alloy
@@ -57,6 +73,10 @@ services:
     image: prom/node-exporter:latest
     container_name: node-exporter
     restart: unless-stopped
+{% if docker_compose_resource_limits_enabled | bool %}
+    mem_limit: "{{ docker_compose_resource_limits['node-exporter'].mem_limit }}"
+    cpus: "{{ docker_compose_resource_limits['node-exporter'].cpus }}"
+{% endif %}
     pid: host
     volumes:
       - /:/host:ro,rslave
@@ -69,6 +89,10 @@ services:
     image: gcr.io/cadvisor/cadvisor:latest
     container_name: cadvisor
     restart: unless-stopped
+{% if docker_compose_resource_limits_enabled | bool %}
+    mem_limit: "{{ docker_compose_resource_limits['cadvisor'].mem_limit }}"
+    cpus: "{{ docker_compose_resource_limits['cadvisor'].cpus }}"
+{% endif %}
     privileged: true
     volumes:
       - /:/rootfs:ro

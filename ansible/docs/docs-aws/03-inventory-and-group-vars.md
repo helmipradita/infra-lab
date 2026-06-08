@@ -115,6 +115,58 @@ Hasilnya:
 - Host `dev` install NVM LTS
 - Host `qa` dan `prod` tidak install NVM LTS kecuali di-override
 
+## Resource limit Docker Compose
+
+Resource limit container juga dikontrol dari `group_vars`, bukan hardcoded di role defaults.
+
+Default global ada di `inventory/group_vars/all.yml`:
+
+```yaml
+docker_compose_resource_limits_enabled: true
+
+docker_compose_resource_limits:
+  grafana:
+    mem_limit: "1g"
+    cpus: "1.00"
+  prometheus:
+    mem_limit: "512m"
+    cpus: "0.75"
+```
+
+Jika instance size berubah, override full map di env terkait. Contoh untuk dev yang pindah ke instance 8 GiB RAM:
+
+```yaml
+# inventory/group_vars/dev.yml
+docker_compose_resource_limits:
+  grafana:
+    mem_limit: "2g"
+    cpus: "1.00"
+  prometheus:
+    mem_limit: "1g"
+    cpus: "1.00"
+  loki:
+    mem_limit: "1g"
+    cpus: "1.00"
+  alloy:
+    mem_limit: "384m"
+    cpus: "0.50"
+  cadvisor:
+    mem_limit: "384m"
+    cpus: "0.50"
+  node-exporter:
+    mem_limit: "128m"
+    cpus: "0.25"
+  portainer-agent:
+    mem_limit: "128m"
+    cpus: "0.25"
+```
+
+Kalau ingin mematikan limit untuk env tertentu:
+
+```yaml
+docker_compose_resource_limits_enabled: false
+```
+
 ## Jalankan per env
 
 ```bash

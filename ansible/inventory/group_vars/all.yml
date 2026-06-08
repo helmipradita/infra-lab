@@ -11,3 +11,29 @@ docker_apt_arch: amd64
 # Versi NVM dan alias Node.js default.
 nvm_version: v0.40.3
 node_lts_alias: "lts/*"
+
+# Docker Compose resource limits default untuk lab 2 vCPU / ~4 GiB RAM.
+docker_compose_resource_limits_enabled: true
+
+docker_compose_resource_limits:
+  grafana:
+    mem_limit: "1g"
+    cpus: "1.00"
+  prometheus:
+    mem_limit: "512m"
+    cpus: "0.75"
+  loki:
+    mem_limit: "512m"
+    cpus: "0.75"
+  alloy:
+    mem_limit: "256m"
+    cpus: "0.50"
+  cadvisor:
+    mem_limit: "256m"
+    cpus: "0.50"
+  node-exporter:
+    mem_limit: "128m"
+    cpus: "0.25"
+  portainer-agent:
+    mem_limit: "128m"
+    cpus: "0.25"
