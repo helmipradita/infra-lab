@@ -44,7 +44,7 @@ flowchart LR
 
     subgraph AppStacks["playbooks/deploy-*.yml"]
       Agent["portainer_agent\nAgent :9001"]
-      Monitoring["monitoring_stack\nGrafana :3000 + Prometheus :9090 + Exporters"]
+      Monitoring["monitoring_stack\nGrafana :3000 + Prometheus :9090 + Logs internal"]
     end
 
     Local["Local device\nPortainer Server"] --> Agent
@@ -59,7 +59,7 @@ flowchart LR
 | `compose` | Install Docker Compose v2 plugin | - |
 | `nvm_lts` | Install NVM + Node.js LTS | `group_vars/all.yml` (`nvm_version`, `node_lts_alias`) |
 | `portainer_agent` | Deploy Portainer Agent direct port `9001` | - |
-| `monitoring_stack` | Deploy Grafana + Prometheus + Exporters direct ports | - |
+| `monitoring_stack` | Deploy Grafana + Prometheus + Exporters + Loki/Alloy logs | - |
 
 ## Playbooks
 
@@ -100,6 +100,8 @@ http://<public-ip>:9001   # Portainer Agent, dipakai dari Portainer Server centr
 http://<public-ip>:3000   # Grafana
 http://<public-ip>:9090   # Prometheus
 ```
+
+Loki dan Alloy berjalan internal di Docker network monitoring; akses logs lewat Grafana Explore dengan datasource Loki.
 
 Portainer Server UI tidak diinstall di EC2 target. UI Portainer berjalan di device local, lalu connect ke agent EC2 lewat `<public-ip>:9001`.
 

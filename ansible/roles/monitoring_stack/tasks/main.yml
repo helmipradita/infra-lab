@@ -17,13 +17,25 @@
     dest: /opt/monitoring/prometheus.yml
     mode: "0644"
 
+- name: Render konfigurasi Loki
+  template:
+    src: loki.yml.j2
+    dest: /opt/monitoring/loki.yml
+    mode: "0644"
+
+- name: Render konfigurasi Grafana Alloy
+  template:
+    src: alloy.alloy.j2
+    dest: /opt/monitoring/alloy.alloy
+    mode: "0644"
+
 - name: Buat folder provisioning datasource Grafana
   file:
     path: /opt/monitoring/provisioning/datasources
     state: directory
     mode: "0755"
 
-- name: Render datasource Prometheus untuk Grafana
+- name: Render datasource Grafana
   template:
     src: datasources/prometheus.yml.j2
     dest: /opt/monitoring/provisioning/datasources/prometheus.yml

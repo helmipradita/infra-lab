@@ -12,6 +12,8 @@ flowchart LR
 
     Prometheus --> NodeExporter["node-exporter :9100\ninternal Docker network"]
     Prometheus --> CAdvisor["cAdvisor :8080\ninternal Docker network"]
+    Grafana --> Loki["Loki :3100\ninternal Docker network"]
+    Alloy["Alloy\nDocker logs collector"] --> Loki
 ```
 
 ## URL akses
@@ -23,6 +25,8 @@ http://<public-ip>:9001   # Portainer Agent, dipakai oleh Portainer Server centr
 http://<public-ip>:3000   # Grafana
 http://<public-ip>:9090   # Prometheus
 ```
+
+Loki dan Alloy tidak punya URL publik. Grafana mengakses Loki lewat Docker network internal di `http://loki:3100`.
 
 ## Urutan deploy
 
@@ -50,6 +54,11 @@ Prometheus scrape target saat ini:
 - `node-exporter:9100`
 - `cadvisor:8080`
 
+Logs container dikirim oleh Alloy ke Loki internal:
+
+- `alloy` membaca Docker logs dari Docker socket
+- `loki:3100` menerima logs dari Alloy
+
 Cek target dari browser:
 
 ```text
@@ -60,16 +69,19 @@ Semua target harus `UP`.
 
 ## Grafana
 
-Grafana diprovision otomatis dengan datasource Prometheus dan dashboard cAdvisor Docker Insights saat playbook monitoring dijalankan.
+Grafana diprovision otomatis dengan datasource Prometheus, datasource Loki, dan dashboard cAdvisor Docker Insights saat playbook monitoring dijalankan.
 
 ```mermaid
 flowchart LR
     Grafana["Grafana :3000"] --> PromDS["Datasource\nPrometheus"]
+    Grafana --> LokiDS["Datasource\nLoki"]
     Grafana --> Dash["Dashboard\ncAdvisor Docker Insights"]
     Dash --> PromDS
     PromDS --> Prometheus["prometheus:9090\ninternal Docker network"]
     Prometheus --> NodeExporter["node-exporter:9100"]
     Prometheus --> CAdvisor["cadvisor:8080"]
+    LokiDS --> Loki["loki:3100\ninternal Docker network"]
+    Alloy["alloy\nDocker logs collector"] --> Loki
 ```
 
 File provisioning dirender ke server:
@@ -78,6 +90,8 @@ File provisioning dirender ke server:
 /opt/monitoring/provisioning/datasources/prometheus.yml
 /opt/monitoring/provisioning/dashboards/cadvisor.yml
 /opt/monitoring/provisioning/dashboards/cadvisor-dashboard.json
+/opt/monitoring/loki.yml
+/opt/monitoring/alloy.alloy
 ```
 
 Datasource yang muncul di Grafana:
@@ -87,6 +101,19 @@ Name: Prometheus
 UID: prometheus
 URL: http://prometheus:9090
 Default: true
+
+Name: Loki
+UID: loki
+URL: http://loki:3100
+Default: false
+```
+
+Contoh query logs di Grafana Explore:
+
+```logql
+{job="docker"}
+{job="docker", container="grafana"}
+{compose_service="prometheus"} |= "error"
 ```
 
 Dashboard yang muncul di Grafana:

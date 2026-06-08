@@ -12,8 +12,8 @@ Current setup:
 - Add user `ubuntu` ke group `docker`
 - Optional install NVM + Node.js LTS per environment
 - Deploy Portainer Agent di port `9001` untuk dikelola dari Portainer Server central di device local
-- Deploy monitoring stack direct: Grafana `3000`, Prometheus `9090`, Node Exporter, cAdvisor
-- Provision datasource Prometheus otomatis di Grafana
+- Deploy monitoring stack direct: Grafana `3000`, Prometheus `9090`, Node Exporter, cAdvisor, Loki, Alloy
+- Provision datasource Prometheus dan Loki otomatis di Grafana
 - Provision dashboard cAdvisor Docker Insights otomatis di Grafana
 
 ## Flow Terraform ke Ansible
@@ -30,7 +30,7 @@ flowchart LR
     C --> S
     N --> S
     S --> Agent["Portainer Agent :9001"]
-    S --> Monitoring["Grafana :3000\nPrometheus :9090\nExporters internal"]
+    S --> Monitoring["Grafana :3000\nPrometheus :9090\nExporters + Logs internal"]
     Local["Local device\nPortainer Server"] --> Agent
 ```
 
@@ -127,7 +127,7 @@ flowchart LR
 | `make ansible-dev-ping` | `ansible dev -m ping` | Cek koneksi SSH ke inventory group `dev` |
 | `make ansible-dev-syntax` | `ansible-playbook ... --syntax-check` | Cek syntax semua playbook utama |
 | `make ansible-dev-bootstrap` | `ansible-playbook site.yml --limit dev` | Install Docker, Compose, dan NVM LTS untuk dev |
-| `make ansible-dev-monitoring` | `ansible-playbook playbooks/deploy-monitoring.yml --limit dev` | Deploy Grafana, Prometheus, Node Exporter, cAdvisor |
+| `make ansible-dev-monitoring` | `ansible-playbook playbooks/deploy-monitoring.yml --limit dev` | Deploy Grafana, Prometheus, Node Exporter, cAdvisor, Loki, Alloy |
 | `make ansible-dev-portainer` | `ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev` | Deploy Portainer Agent |
 | `make ansible-dev-deploy` | bootstrap -> monitoring -> portainer | Full deploy Ansible dev |
 
@@ -166,6 +166,8 @@ ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev
 - `roles/monitoring_stack/tasks/main.yml` -- deploy monitoring stack
 - `roles/monitoring_stack/templates/docker-compose.yml.j2` -- template compose monitoring
 - `roles/monitoring_stack/templates/prometheus.yml.j2` -- template config Prometheus
+- `roles/monitoring_stack/templates/loki.yml.j2` -- template config Loki
+- `roles/monitoring_stack/templates/alloy.alloy.j2` -- template config Grafana Alloy untuk Docker logs
 - `playbooks/deploy-portainer-agent.yml` -- playbook deploy Portainer Agent
 - `playbooks/deploy-monitoring.yml` -- playbook deploy monitoring stack
 
@@ -175,14 +177,17 @@ ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev
 - Grafana: `http://<public-ip>:3000`
 - Prometheus: `http://<public-ip>:9090`
 
-Grafana otomatis mendapat datasource Prometheus dan dashboard cAdvisor Docker Insights setelah `make ansible-dev-monitoring` berjalan.
+Grafana otomatis mendapat datasource Prometheus, datasource Loki, dan dashboard cAdvisor Docker Insights setelah `make ansible-dev-monitoring` berjalan.
 
 ```mermaid
 flowchart LR
-    Grafana["Grafana :3000"] --> DS["Datasource Prometheus\nuid: prometheus"]
+    Grafana["Grafana :3000"] --> PromDS["Datasource Prometheus\nuid: prometheus"]
+    Grafana --> LokiDS["Datasource Loki\nuid: loki"]
     Grafana --> Dash["Dashboard\ncAdvisor Docker Insights"]
-    Dash --> DS
-    DS --> Prom["prometheus:9090\nDocker network internal"]
+    Dash --> PromDS
+    PromDS --> Prom["prometheus:9090\nDocker network internal"]
+    LokiDS --> Loki["loki:3100\nDocker network internal"]
+    Alloy["alloy\nDocker logs collector"] --> Loki
 ```
 
 ## Dokumentasi detail

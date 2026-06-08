@@ -51,6 +51,8 @@ Deploy monitoring stack:
 - Grafana `:3000`
 - Node Exporter internal Docker network
 - cAdvisor internal Docker network
+- Loki internal Docker network
+- Grafana Alloy internal Docker network untuk Docker logs
 
 ```bash
 ansible-playbook playbooks/deploy-monitoring.yml --limit dev
@@ -88,13 +90,15 @@ Task utama:
 1. membuat folder `/opt/monitoring`
 2. render compose monitoring
 3. render konfigurasi Prometheus
-4. membuat folder provisioning datasource Grafana
-5. render datasource Prometheus untuk Grafana
-6. membuat folder provisioning dashboard Grafana
-7. render provider dashboard cAdvisor untuk Grafana
-8. render dashboard cAdvisor Docker Insights
-9. menjalankan `docker compose up -d`
-10. menampilkan status compose
+4. render konfigurasi Loki
+5. render konfigurasi Grafana Alloy
+6. membuat folder provisioning datasource Grafana
+7. render datasource Prometheus dan Loki untuk Grafana
+8. membuat folder provisioning dashboard Grafana
+9. render provider dashboard cAdvisor untuk Grafana
+10. render dashboard cAdvisor Docker Insights
+11. menjalankan `docker compose up -d`
+12. menampilkan status compose
 
 ### `ansible/roles/monitoring_stack/templates/docker-compose.yml.j2`
 
@@ -104,6 +108,8 @@ Template menjalankan:
 - `grafana` direct port `3000`
 - `node-exporter` internal Docker network
 - `cadvisor` internal Docker network
+- `loki` internal Docker network, tanpa public port
+- `alloy` internal Docker network, collect Docker logs ke Loki
 
 Grafana juga mount folder provisioning datasource dan dashboard:
 
@@ -115,10 +121,12 @@ volumes:
 
 ### `ansible/roles/monitoring_stack/templates/datasources/prometheus.yml.j2`
 
-Template ini membuat datasource Prometheus otomatis di Grafana.
+Template ini membuat datasource Prometheus dan Loki otomatis di Grafana.
 
 ```yaml
 apiVersion: 1
+
+prune: true
 
 datasources:
   - name: Prometheus
@@ -127,13 +135,20 @@ datasources:
     uid: prometheus
     url: http://prometheus:9090
     isDefault: true
+
+  - name: Loki
+    type: loki
+    access: proxy
+    uid: loki
+    url: http://loki:3100
+    isDefault: false
 ```
 
 ```mermaid
 flowchart LR
     Template["datasources/prometheus.yml.j2"] --> Rendered["/opt/monitoring/provisioning/datasources/prometheus.yml"]
     Rendered --> Mount["/etc/grafana/provisioning/datasources"]
-    Mount --> Grafana["Grafana auto-load datasource"]
+    Mount --> Grafana["Grafana auto-load datasources"]
 ```
 
 ### `ansible/roles/monitoring_stack/templates/dashboards/cadvisor.yml.j2`
@@ -165,6 +180,48 @@ flowchart LR
     Dashboard["cadvisor-dashboard.json.j2"] --> Folder
     Folder --> Grafana["Grafana auto-load dashboard"]
     Grafana --> Prometheus["Datasource uid: prometheus"]
+```
+
+### `ansible/roles/monitoring_stack/templates/loki.yml.j2`
+
+Template ini membuat konfigurasi Loki single-node dengan filesystem storage di volume Docker `loki_data`.
+
+```yaml
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+
+schema_config:
+  configs:
+    - store: tsdb
+      object_store: filesystem
+      schema: v13
+```
+
+Loki tidak diekspos ke public port. Grafana mengakses Loki lewat Docker network internal dengan URL `http://loki:3100`.
+
+### `ansible/roles/monitoring_stack/templates/alloy.alloy.j2`
+
+Template ini membuat pipeline Grafana Alloy untuk Docker logs:
+
+```text
+discovery.docker -> discovery.relabel -> loki.source.docker -> loki.process -> loki.write
+```
+
+Label utama yang dipakai untuk LogQL:
+
+- `job="docker"`
+- `container`
+- `image`
+- `compose_service`
+
+Contoh query di Grafana Explore:
+
+```logql
+{job="docker"}
+{job="docker", container="grafana"}
+{compose_service="prometheus"} |= "error"
 ```
 
 ### `ansible/roles/monitoring_stack/templates/prometheus.yml.j2`
