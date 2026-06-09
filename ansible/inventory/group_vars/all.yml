@@ -13,8 +13,17 @@ nvm_version: v0.40.3
 node_lts_alias: "lts/*"
 
 # Interval scrape dan evaluasi Prometheus.
-prometheus_scrape_interval: "5s"
-prometheus_evaluation_interval: "5s"
+prometheus_scrape_interval: "15s"
+prometheus_evaluation_interval: "15s"
+prometheus_retention_time: "7d"
+prometheus_retention_size: "2GB"
+
+# Retention Loki untuk log Docker yang dikirim Alloy.
+loki_retention_period: "168h"
+
+# Rotasi Docker json-file logs per container.
+docker_log_max_size: "10m"
+docker_log_max_file: "3"
 
 # Prometheus native alert rules untuk lab tanpa Alertmanager.
 prometheus_alert_rules_enabled: true

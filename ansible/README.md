@@ -176,9 +176,11 @@ flowchart LR
     Prom --> States["inactive / pending / firing"]
 ```
 
-## Resource limit container
+## Resource, retention, dan log rotation container
 
 Docker Compose resource limit dikontrol dari `inventory/group_vars/all.yml` lewat `docker_compose_resource_limits`. Default saat ini disesuaikan untuk lab 2 vCPU / sekitar 4 GiB RAM.
+
+Prometheus memakai scrape/evaluation interval default `15s`, TSDB retention `7d` atau `2GB`, Loki menyimpan logs selama `168h`, dan setiap service Compose memakai Docker `json-file` log rotation `10m` x `3` file.
 
 Jika instance size berubah, override full map di `inventory/group_vars/<env>.yml`. Jika perlu mematikan limit untuk env tertentu, set `docker_compose_resource_limits_enabled: false`.
 
@@ -187,6 +189,7 @@ Cek hasil runtime setelah deploy:
 ```bash
 docker stats --no-stream
 docker inspect grafana --format '{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}}'
+docker inspect grafana --format '{{json .HostConfig.LogConfig}}'
 ```
 
 ## File penting

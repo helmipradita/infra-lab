@@ -115,4 +115,4 @@ Untuk kirim Telegram/email ada dua jalur:
 
 ## Catatan
 
-Basic alerting mudah dibuat. Production-quality alerting lebih tricky karena butuh tuning noise, threshold, severity, dan routing notifikasi.
+Basic alerting mudah dibuat. Production-quality alerting lebih tricky karena butuh tuning noise, threshold, severity, retention metrics/logs, dan routing notifikasi.

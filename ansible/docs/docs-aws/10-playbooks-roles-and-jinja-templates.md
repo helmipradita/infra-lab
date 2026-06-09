@@ -113,9 +113,14 @@ Template menjalankan:
 - `loki` internal Docker network, tanpa public port
 - `alloy` internal Docker network, collect Docker logs ke Loki
 
-Prometheus mount konfigurasi dan alert rules:
+Prometheus mount konfigurasi dan alert rules, lalu membatasi TSDB retention metrics:
 
 ```yaml
+command:
+  - --config.file=/etc/prometheus/prometheus.yml
+  - --storage.tsdb.path=/prometheus
+  - --storage.tsdb.retention.time={{ prometheus_retention_time }}
+  - --storage.tsdb.retention.size={{ prometheus_retention_size }}
 volumes:
   - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
   - ./alert_rules:/etc/prometheus/alert_rules:ro
@@ -136,7 +141,17 @@ mem_limit: "{{ docker_compose_resource_limits['grafana'].mem_limit }}"
 cpus: "{{ docker_compose_resource_limits['grafana'].cpus }}"
 ```
 
-Nilai limit berasal dari `inventory/group_vars/all.yml` dan bisa dioverride per env.
+Setiap service juga memakai Docker `json-file` log rotation agar stdout/stderr container tidak membesar tanpa batas:
+
+```yaml
+logging:
+  driver: json-file
+  options:
+    max-size: "{{ docker_log_max_size }}"
+    max-file: "{{ docker_log_max_file }}"
+```
+
+Nilai limit dan log rotation berasal dari `inventory/group_vars/all.yml` dan bisa dioverride per env.
 
 ### `ansible/roles/monitoring_stack/templates/datasources/datasources.yml.j2`
 
@@ -229,6 +244,18 @@ schema_config:
 
 Loki tidak diekspos ke public port. Grafana mengakses Loki lewat Docker network internal dengan URL `http://loki:3100`.
 
+Retention log Loki dibatasi lewat `limits_config` dan compactor:
+
+```yaml
+limits_config:
+  retention_period: {{ loki_retention_period }}
+
+compactor:
+  working_directory: /loki/compactor
+  retention_enabled: true
+  delete_request_store: filesystem
+```
+
 ### `ansible/roles/monitoring_stack/templates/alloy.config.alloy.j2`
 
 Template ini membuat pipeline Grafana Alloy untuk Docker logs:
@@ -281,7 +308,7 @@ scrape_configs:
           - cadvisor:8080
 ```
 
-Nilai `prometheus_scrape_interval` dan `prometheus_evaluation_interval` berasal dari `inventory/group_vars/all.yml` dan bisa dioverride per env. Default lab saat ini `5s` agar perubahan metrik terasa near real-time, dengan tradeoff scrape/storage lebih berat.
+Nilai `prometheus_scrape_interval` dan `prometheus_evaluation_interval` berasal dari `inventory/group_vars/all.yml` dan bisa dioverride per env. Default lab saat ini `15s` agar tetap responsif tanpa membuat scrape, evaluasi alert, dan storage Prometheus terlalu agresif.
 
 ### `ansible/roles/monitoring_stack/templates/alert_rules/infra-lab.rules.yml.j2`
 
