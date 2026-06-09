@@ -2,6 +2,11 @@ global:
   scrape_interval: {{ prometheus_scrape_interval }}
   evaluation_interval: {{ prometheus_evaluation_interval }}
 
+{% if prometheus_alert_rules_enabled | bool %}
+rule_files:
+  - /etc/prometheus/alert_rules/*.yml
+
+{% endif %}
 scrape_configs:
   - job_name: prometheus
     static_configs:

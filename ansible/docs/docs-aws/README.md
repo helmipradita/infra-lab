@@ -44,7 +44,7 @@ flowchart LR
 
     subgraph AppStacks["playbooks/deploy-*.yml"]
       Agent["portainer_agent\nAgent :9001"]
-      Monitoring["monitoring_stack\nGrafana :3000 + Prometheus :9090 + Logs internal"]
+      Monitoring["monitoring_stack\nGrafana :3000 + Prometheus :9090 + Logs + Alert rules"]
     end
 
     Local["Local device\nPortainer Server"] --> Agent
@@ -59,7 +59,7 @@ flowchart LR
 | `compose` | Install Docker Compose v2 plugin | - |
 | `nvm_lts` | Install NVM + Node.js LTS | `group_vars/all.yml` (`nvm_version`, `node_lts_alias`) |
 | `portainer_agent` | Deploy Portainer Agent direct port `9001` | - |
-| `monitoring_stack` | Deploy Grafana + Prometheus + Exporters + Loki/Alloy logs | - |
+| `monitoring_stack` | Deploy Grafana + Prometheus + Exporters + Loki/Alloy logs + Prometheus alert rules | `group_vars/all.yml` |
 
 ## Playbooks
 
@@ -137,3 +137,4 @@ Semua variable Ansible hidup di `group_vars/`. Role `defaults/` sengaja kosong k
 9. [08-ansible-enhancement-checklist.md](08-ansible-enhancement-checklist.md)
 10. [09-direct-service-access.md](09-direct-service-access.md)
 11. [10-playbooks-roles-and-jinja-templates.md](10-playbooks-roles-and-jinja-templates.md)
+12. [11-grafana-alerting-plan.md](11-grafana-alerting-plan.md)

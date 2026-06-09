@@ -5,7 +5,8 @@ Sandbox Infrastructure as Code multi-provider untuk Terraform, Ansible, Docker, 
 Repo ini dipisah biar scalable:
 - Root README = overview + index
 - Detail Terraform = `terraform/docs/`
-- Detail Ansible = nanti di folder docs Ansible terpisah
+- Detail Ansible = `ansible/docs/`
+- Runtime bootstrap/deploy = `ansible/`
 
 ## Repo Structure (high level)
 
@@ -23,7 +24,17 @@ infra-lab/
 │   │   ├── qa.tfvars
 │   │   └── prod.tfvars
 │   └── docs/
-└── (future) ansible/
+├── ansible/
+│   ├── site.yml
+│   ├── playbooks/
+│   ├── roles/
+│   │   ├── docker/
+│   │   ├── compose/
+│   │   ├── nvm_lts/
+│   │   ├── portainer_agent/
+│   │   └── monitoring_stack/
+│   └── docs/
+└── Makefile
 ```
 
 ## Terraform Docs
@@ -70,6 +81,7 @@ Provider:
 Referensi penting:
 - [Direct service access](ansible/docs/docs-aws/09-direct-service-access.md)
 - [Playbooks, roles, dan Jinja templates](ansible/docs/docs-aws/10-playbooks-roles-and-jinja-templates.md)
+- [Grafana/Prometheus alerting plan](ansible/docs/docs-aws/11-grafana-alerting-plan.md)
 
 ## Quick Start Ansible via Makefile
 

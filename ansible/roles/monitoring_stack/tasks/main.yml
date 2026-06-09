@@ -17,6 +17,20 @@
     dest: /opt/monitoring/prometheus.yml
     mode: "0644"
 
+- name: Buat folder alert rules Prometheus
+  file:
+    path: /opt/monitoring/alert_rules
+    state: directory
+    mode: "0755"
+  when: prometheus_alert_rules_enabled | bool
+
+- name: Render alert rules Prometheus
+  template:
+    src: alert_rules/infra-lab.rules.yml.j2
+    dest: /opt/monitoring/alert_rules/infra-lab.rules.yml
+    mode: "0644"
+  when: prometheus_alert_rules_enabled | bool
+
 - name: Render konfigurasi Loki
   template:
     src: loki.yml.j2

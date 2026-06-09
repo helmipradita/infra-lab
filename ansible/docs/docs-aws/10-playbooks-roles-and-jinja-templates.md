@@ -90,26 +90,36 @@ Task utama:
 1. membuat folder `/opt/monitoring`
 2. render compose monitoring
 3. render konfigurasi Prometheus
-4. render konfigurasi Loki
-5. render konfigurasi Grafana Alloy
-6. membuat folder provisioning datasource Grafana
-7. render datasource Prometheus dan Loki untuk Grafana
-8. membuat folder provisioning dashboard Grafana
-9. render provider dashboard cAdvisor untuk Grafana
-10. render dashboard cAdvisor Docker Insights
-11. menjalankan `docker compose up -d`
-12. menampilkan status compose
+4. membuat folder alert rules Prometheus
+5. render alert rules Prometheus
+6. render konfigurasi Loki
+7. render konfigurasi Grafana Alloy
+8. membuat folder provisioning datasource Grafana
+9. render datasource Prometheus dan Loki untuk Grafana
+10. membuat folder provisioning dashboard Grafana
+11. render provider dashboard cAdvisor untuk Grafana
+12. render dashboard cAdvisor Docker Insights
+13. menjalankan `docker compose up -d`
+14. menampilkan status compose
 
 ### `ansible/roles/monitoring_stack/templates/docker-compose.yml.j2`
 
 Template menjalankan:
 
-- `prometheus` direct port `9090`
+- `prometheus` direct port `9090`, mount config dan alert rules
 - `grafana` direct port `3000`
 - `node-exporter` internal Docker network
 - `cadvisor` internal Docker network
 - `loki` internal Docker network, tanpa public port
 - `alloy` internal Docker network, collect Docker logs ke Loki
+
+Prometheus mount konfigurasi dan alert rules:
+
+```yaml
+volumes:
+  - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  - ./alert_rules:/etc/prometheus/alert_rules:ro
+```
 
 Grafana juga mount folder provisioning datasource dan dashboard:
 
@@ -251,6 +261,9 @@ global:
   scrape_interval: {{ prometheus_scrape_interval }}
   evaluation_interval: {{ prometheus_evaluation_interval }}
 
+rule_files:
+  - /etc/prometheus/alert_rules/*.yml
+
 scrape_configs:
   - job_name: prometheus
     static_configs:
@@ -269,6 +282,31 @@ scrape_configs:
 ```
 
 Nilai `prometheus_scrape_interval` dan `prometheus_evaluation_interval` berasal dari `inventory/group_vars/all.yml` dan bisa dioverride per env. Default lab saat ini `5s` agar perubahan metrik terasa near real-time, dengan tradeoff scrape/storage lebih berat.
+
+### `ansible/roles/monitoring_stack/templates/alert_rules/infra-lab.rules.yml.j2`
+
+Template ini membuat Prometheus native alert rules tanpa Alertmanager. Prometheus hanya mengevaluasi rule dan menampilkan state `inactive`, `pending`, atau `firing` di UI/API.
+
+Rule basic:
+
+- `PrometheusTargetDown`
+- `NodeHighCPUUsage`
+- `NodeHighMemoryUsage`
+- `NodeRootDiskAlmostFull`
+- `ContainerMissingRecently`
+
+File hasil render:
+
+```text
+/opt/monitoring/alert_rules/infra-lab.rules.yml
+```
+
+Cek state alert setelah deploy:
+
+```bash
+curl http://<public-ip>:9090/api/v1/rules
+curl http://<public-ip>:9090/api/v1/alerts
+```
 
 ## Validasi
 

@@ -1,0 +1,56 @@
+groups:
+  - name: infra-lab-targets
+    rules:
+      - alert: PrometheusTargetDown
+        expr: up == 0
+        for: {{ prometheus_alert_target_down_for }}
+        labels:
+          severity: warning
+          source: prometheus
+        annotations:
+          summary: "Target {{ '{{' }} $labels.job {{ '}}' }} down"
+          description: "Prometheus tidak bisa scrape target {{ '{{' }} $labels.job {{ '}}' }} di {{ '{{' }} $labels.instance {{ '}}' }} selama {{ prometheus_alert_target_down_for }}."
+
+  - name: infra-lab-node
+    rules:
+      - alert: NodeHighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > {{ prometheus_alert_node_cpu_threshold }}
+        for: {{ prometheus_alert_node_high_cpu_for }}
+        labels:
+          severity: warning
+          source: node-exporter
+        annotations:
+          summary: "Node CPU tinggi di {{ '{{' }} $labels.instance {{ '}}' }}"
+          description: "CPU usage node lebih dari {{ prometheus_alert_node_cpu_threshold }}% selama {{ prometheus_alert_node_high_cpu_for }}."
+
+      - alert: NodeHighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > {{ prometheus_alert_node_memory_threshold }}
+        for: {{ prometheus_alert_node_high_memory_for }}
+        labels:
+          severity: warning
+          source: node-exporter
+        annotations:
+          summary: "Node memory tinggi di {{ '{{' }} $labels.instance {{ '}}' }}"
+          description: "Memory usage node lebih dari {{ prometheus_alert_node_memory_threshold }}% selama {{ prometheus_alert_node_high_memory_for }}."
+
+      - alert: NodeRootDiskAlmostFull
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"})) * 100 > {{ prometheus_alert_node_disk_threshold }}
+        for: {{ prometheus_alert_node_disk_full_for }}
+        labels:
+          severity: warning
+          source: node-exporter
+        annotations:
+          summary: "Root disk hampir penuh di {{ '{{' }} $labels.instance {{ '}}' }}"
+          description: "Root filesystem usage lebih dari {{ prometheus_alert_node_disk_threshold }}% selama {{ prometheus_alert_node_disk_full_for }}."
+
+  - name: infra-lab-containers
+    rules:
+      - alert: ContainerMissingRecently
+        expr: absent_over_time(container_last_seen{name!=""}[1m])
+        for: {{ prometheus_alert_container_missing_for }}
+        labels:
+          severity: info
+          source: cadvisor
+        annotations:
+          summary: "Tidak ada container cAdvisor dengan label name"
+          description: "cAdvisor tidak melihat metric container_last_seen{name!=''} dalam 1 menit terakhir."

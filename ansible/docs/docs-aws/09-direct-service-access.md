@@ -59,13 +59,15 @@ Logs container dikirim oleh Alloy ke Loki internal:
 - `alloy` membaca Docker logs dari Docker socket
 - `loki:3100` menerima logs dari Alloy
 
-Cek target dari browser:
+Cek target dan alerting dari browser:
 
 ```text
 http://<public-ip>:9090/targets
+http://<public-ip>:9090/rules
+http://<public-ip>:9090/alerts
 ```
 
-Semua target harus `UP`.
+Semua target normal harus `UP`. Prometheus native alert rules muncul di `/rules`, sedangkan state `inactive`, `pending`, dan `firing` muncul di `/alerts`.
 
 ## Grafana
 
@@ -87,6 +89,8 @@ flowchart LR
 File provisioning dirender ke server:
 
 ```text
+/opt/monitoring/prometheus.yml
+/opt/monitoring/alert_rules/infra-lab.rules.yml
 /opt/monitoring/provisioning/datasources/prometheus.yml
 /opt/monitoring/provisioning/dashboards/cadvisor.yml
 /opt/monitoring/provisioning/dashboards/cadvisor-dashboard.json

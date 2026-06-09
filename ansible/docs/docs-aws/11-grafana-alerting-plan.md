@@ -1,4 +1,4 @@
-# 11 - Grafana Alerting Plan
+# 11 - Prometheus dan Grafana Alerting Plan
 
 Setup alerting basic tidak terlalu susah karena stack saat ini sudah punya fondasi: Prometheus, Grafana, cAdvisor, dan node-exporter.
 
@@ -34,7 +34,7 @@ Bagian yang lebih sulit biasanya bukan setup teknis, tapi menentukan threshold y
 
 ## Rekomendasi awal
 
-Mulai dari Grafana-managed alerts + Prometheus tanpa Alertmanager dulu.
+Untuk belajar bentuk alert state Prometheus, mulai dari Prometheus native alert rules tanpa Alertmanager dulu.
 
 Alert awal yang cocok:
 
@@ -44,6 +44,67 @@ Alert awal yang cocok:
 - Memory container tinggi
 - Disk/root filesystem hampir penuh
 - Prometheus/cAdvisor/node-exporter tidak bisa discrape
+
+## Prometheus native alert rules
+
+Prometheus native alert rules dipakai untuk melihat state alert langsung di Prometheus:
+
+```text
+inactive -> pending -> firing -> resolved
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> inactive
+    inactive --> pending: expr match
+    pending --> firing: match lebih lama dari for
+    pending --> inactive: expr normal lagi sebelum for
+    firing --> inactive: expr normal lagi
+```
+
+Di setup ini Prometheus hanya evaluate rule dan menampilkan state lewat UI/API. Belum ada notifikasi Telegram/email karena Alertmanager belum dipasang.
+
+File rule dirender ke:
+
+```text
+/opt/monitoring/alert_rules/infra-lab.rules.yml
+```
+
+Prometheus membaca rule dari:
+
+```yaml
+rule_files:
+  - /etc/prometheus/alert_rules/*.yml
+```
+
+Rule basic:
+
+- `PrometheusTargetDown` untuk target scrape `up == 0`
+- `NodeHighCPUUsage` dari metric node-exporter
+- `NodeHighMemoryUsage` dari metric node-exporter
+- `NodeRootDiskAlmostFull` dari metric node-exporter
+- `ContainerMissingRecently` dari metric cAdvisor
+
+Cek rules dan alert state:
+
+```bash
+curl http://<public-ip>:9090/api/v1/rules
+curl http://<public-ip>:9090/api/v1/alerts
+```
+
+Atau buka UI:
+
+```text
+http://<public-ip>:9090/rules
+http://<public-ip>:9090/alerts
+```
+
+## Notifikasi nanti
+
+Untuk kirim Telegram/email ada dua jalur:
+
+1. Prometheus rules -> Alertmanager -> receiver Telegram/email/webhook
+2. Grafana-managed alerts -> Contact Points -> Telegram/email/webhook
 
 ## Catatan
 

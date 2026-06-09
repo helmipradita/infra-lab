@@ -29,7 +29,7 @@ flowchart LR
       Docker["Docker Engine"]
       Agent["Portainer Agent :9001"]
       Grafana["Grafana :3000"]
-      Prometheus["Prometheus :9090"]
+      Prometheus["Prometheus :9090\n/rules + /alerts"]
     end
 
     Internet --> Default
@@ -67,6 +67,25 @@ http://<public-ip>:9001   # Portainer Agent, add dari Portainer Server central
 http://<public-ip>:3000   # Grafana
 http://<public-ip>:9090   # Prometheus
 ```
+
+## Prometheus alerting lab
+
+Prometheus native alert rules aktif di dev untuk belajar state alert tanpa Alertmanager.
+
+```text
+http://<public-ip>:9090/rules
+http://<public-ip>:9090/alerts
+```
+
+```mermaid
+flowchart LR
+    Rule["infra-lab.rules.yml"] --> Prom["Prometheus :9090"]
+    Prom --> Inactive["inactive"]
+    Prom --> Pending["pending"]
+    Prom --> Firing["firing"]
+```
+
+Untuk demo controlled test, stop `node-exporter` sebentar lewat Portainer atau Docker CLI. Alert `PrometheusTargetDown` akan masuk `pending`, lalu `firing` setelah durasi `for` terpenuhi.
 
 ## Mental model
 

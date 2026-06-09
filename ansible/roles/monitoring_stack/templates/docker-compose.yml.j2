@@ -9,6 +9,9 @@ services:
 {% endif %}
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+{% if prometheus_alert_rules_enabled | bool %}
+      - ./alert_rules:/etc/prometheus/alert_rules:ro
+{% endif %}
       - prometheus_data:/prometheus
     ports:
       - "9090:9090"

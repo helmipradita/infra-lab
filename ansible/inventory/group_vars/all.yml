@@ -16,6 +16,17 @@ node_lts_alias: "lts/*"
 prometheus_scrape_interval: "5s"
 prometheus_evaluation_interval: "5s"
 
+# Prometheus native alert rules untuk lab tanpa Alertmanager.
+prometheus_alert_rules_enabled: true
+prometheus_alert_target_down_for: "1m"
+prometheus_alert_node_high_cpu_for: "2m"
+prometheus_alert_node_high_memory_for: "2m"
+prometheus_alert_node_disk_full_for: "2m"
+prometheus_alert_container_missing_for: "1m"
+prometheus_alert_node_cpu_threshold: 80
+prometheus_alert_node_memory_threshold: 85
+prometheus_alert_node_disk_threshold: 85
+
 # Docker Compose resource limits default untuk lab 2 vCPU / ~4 GiB RAM.
 docker_compose_resource_limits_enabled: true
 

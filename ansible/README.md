@@ -15,6 +15,7 @@ Current setup:
 - Deploy monitoring stack direct: Grafana `3000`, Prometheus `9090`, Node Exporter, cAdvisor, Loki, Alloy
 - Provision datasource Prometheus dan Loki otomatis di Grafana
 - Provision dashboard cAdvisor Docker Insights otomatis di Grafana
+- Provision Prometheus native alert rules untuk belajar state `inactive`, `pending`, dan `firing` tanpa Alertmanager
 
 ## Flow Terraform ke Ansible
 
@@ -30,7 +31,7 @@ flowchart LR
     C --> S
     N --> S
     S --> Agent["Portainer Agent :9001"]
-    S --> Monitoring["Grafana :3000\nPrometheus :9090\nExporters + Logs internal"]
+    S --> Monitoring["Grafana :3000\nPrometheus :9090\nExporters + Logs + Alert rules"]
     Local["Local device\nPortainer Server"] --> Agent
 ```
 
@@ -151,6 +152,30 @@ ansible-playbook playbooks/deploy-monitoring.yml --limit dev
 ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev
 ```
 
+## Prometheus native alert rules
+
+Monitoring stack merender rule file Prometheus ke `/opt/monitoring/alert_rules/infra-lab.rules.yml` dan Prometheus memuatnya lewat `rule_files`.
+
+Rule ini belum mengirim notifikasi karena belum memakai Alertmanager. Tujuannya untuk belajar state alert di Prometheus:
+
+```text
+inactive -> pending -> firing -> resolved
+```
+
+Cek setelah deploy:
+
+```bash
+curl http://<public-ip>:9090/api/v1/rules
+curl http://<public-ip>:9090/api/v1/alerts
+```
+
+```mermaid
+flowchart LR
+    Rules["alert_rules/infra-lab.rules.yml.j2"] --> Rendered["/opt/monitoring/alert_rules/infra-lab.rules.yml"]
+    Rendered --> Prom["Prometheus rule_files"]
+    Prom --> States["inactive / pending / firing"]
+```
+
 ## Resource limit container
 
 Docker Compose resource limit dikontrol dari `inventory/group_vars/all.yml` lewat `docker_compose_resource_limits`. Default saat ini disesuaikan untuk lab 2 vCPU / sekitar 4 GiB RAM.
@@ -178,7 +203,8 @@ docker inspect grafana --format '{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}}
 - `roles/portainer_agent/templates/docker-compose.yml.j2` -- template compose Portainer Agent
 - `roles/monitoring_stack/tasks/main.yml` -- deploy monitoring stack
 - `roles/monitoring_stack/templates/docker-compose.yml.j2` -- template compose monitoring
-- `roles/monitoring_stack/templates/prometheus.yml.j2` -- template config Prometheus
+- `roles/monitoring_stack/templates/prometheus.yml.j2` -- template config Prometheus, scrape interval, dan rule files
+- `roles/monitoring_stack/templates/alert_rules/infra-lab.rules.yml.j2` -- template Prometheus native alert rules
 - `roles/monitoring_stack/templates/loki.yml.j2` -- template config Loki
 - `roles/monitoring_stack/templates/alloy.alloy.j2` -- template config Grafana Alloy untuk Docker logs
 - `playbooks/deploy-portainer-agent.yml` -- playbook deploy Portainer Agent
@@ -228,6 +254,7 @@ Referensi konsep:
 9. [docs/docs-aws/08-ansible-enhancement-checklist.md](docs/docs-aws/08-ansible-enhancement-checklist.md)
 10. [docs/docs-aws/09-direct-service-access.md](docs/docs-aws/09-direct-service-access.md)
 11. [docs/docs-aws/10-playbooks-roles-and-jinja-templates.md](docs/docs-aws/10-playbooks-roles-and-jinja-templates.md)
+12. [docs/docs-aws/11-grafana-alerting-plan.md](docs/docs-aws/11-grafana-alerting-plan.md)
 
 Provider coming soon:
 
