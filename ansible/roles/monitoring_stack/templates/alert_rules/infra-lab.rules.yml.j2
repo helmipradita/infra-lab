@@ -1,5 +1,5 @@
 groups:
-  - name: infra-lab-targets
+  - name: infra-lab-prometheus
     rules:
       - alert: PrometheusTargetDown
         expr: up == 0
@@ -10,6 +10,16 @@ groups:
         annotations:
           summary: "Target {{ '{{' }} $labels.job {{ '}}' }} down"
           description: "Prometheus tidak bisa scrape target {{ '{{' }} $labels.job {{ '}}' }} di {{ '{{' }} $labels.instance {{ '}}' }} selama {{ prometheus_alert_target_down_for }}."
+
+      - alert: PrometheusConfigReloadFailed
+        expr: prometheus_config_last_reload_successful == 0
+        for: 0m
+        labels:
+          severity: warning
+          source: prometheus
+        annotations:
+          summary: "Prometheus config reload gagal"
+          description: "Prometheus gagal reload config terakhir. Cek /opt/monitoring/prometheus.yml dan alert rule files."
 
   - name: infra-lab-node
     rules:
@@ -43,9 +53,19 @@ groups:
           summary: "Root disk hampir penuh di {{ '{{' }} $labels.instance {{ '}}' }}"
           description: "Root filesystem usage lebih dari {{ prometheus_alert_node_disk_threshold }}% selama {{ prometheus_alert_node_disk_full_for }}."
 
+      - alert: NodeFilesystemReadonly
+        expr: node_filesystem_readonly{mountpoint="/"} == 1
+        for: {{ prometheus_alert_node_filesystem_readonly_for }}
+        labels:
+          severity: critical
+          source: node-exporter
+        annotations:
+          summary: "Root filesystem readonly di {{ '{{' }} $labels.instance {{ '}}' }}"
+          description: "Root filesystem masuk mode read-only selama {{ prometheus_alert_node_filesystem_readonly_for }}."
+
   - name: infra-lab-containers
     rules:
-      - alert: ContainerMissingRecently
+      - alert: CAdvisorContainerMissing
         expr: absent_over_time(container_last_seen{name!=""}[1m])
         for: {{ prometheus_alert_container_missing_for }}
         labels:
@@ -54,3 +74,53 @@ groups:
         annotations:
           summary: "Tidak ada container cAdvisor dengan label name"
           description: "cAdvisor tidak melihat metric container_last_seen{name!=''} dalam 1 menit terakhir."
+
+      - alert: MonitoringContainerMissing
+        expr: time() - container_last_seen{name=~"prometheus|grafana|loki|alloy|cadvisor|node-exporter"} > 60
+        for: {{ prometheus_alert_container_missing_for }}
+        labels:
+          severity: warning
+          source: cadvisor
+        annotations:
+          summary: "Monitoring container {{ '{{' }} $labels.name {{ '}}' }} tidak terlihat"
+          description: "cAdvisor tidak melihat container monitoring {{ '{{' }} $labels.name {{ '}}' }} selama lebih dari 60 detik."
+
+      - alert: PortainerAgentMissing
+        expr: time() - container_last_seen{name="portainer-agent"} > 60
+        for: {{ prometheus_alert_container_missing_for }}
+        labels:
+          severity: warning
+          source: cadvisor
+        annotations:
+          summary: "Portainer Agent tidak terlihat"
+          description: "cAdvisor tidak melihat container portainer-agent selama lebih dari 60 detik."
+
+      - alert: ContainerHighMemoryUsage
+        expr: 100 * container_memory_working_set_bytes{name!=""} / (container_spec_memory_limit_bytes{name!=""} and container_spec_memory_limit_bytes{name!=""} < 1e15) > {{ prometheus_alert_container_memory_threshold }}
+        for: {{ prometheus_alert_container_high_memory_for }}
+        labels:
+          severity: warning
+          source: cadvisor
+        annotations:
+          summary: "Container {{ '{{' }} $labels.name {{ '}}' }} memory tinggi"
+          description: "Container memakai lebih dari {{ prometheus_alert_container_memory_threshold }}% memory limit selama {{ prometheus_alert_container_high_memory_for }}."
+
+      - alert: ContainerHighCPUUsage
+        expr: sum by(name) (rate(container_cpu_usage_seconds_total{name!=""}[2m])) * 100 > {{ prometheus_alert_container_cpu_threshold }}
+        for: {{ prometheus_alert_container_high_cpu_for }}
+        labels:
+          severity: warning
+          source: cadvisor
+        annotations:
+          summary: "Container {{ '{{' }} $labels.name {{ '}}' }} CPU tinggi"
+          description: "Container CPU usage lebih dari {{ prometheus_alert_container_cpu_threshold }}% selama {{ prometheus_alert_container_high_cpu_for }}."
+
+      - alert: ContainerOOMKilled
+        expr: increase(container_oom_events_total{name!=""}[5m]) > 0
+        for: {{ prometheus_alert_container_oom_for }}
+        labels:
+          severity: critical
+          source: cadvisor
+        annotations:
+          summary: "Container {{ '{{' }} $labels.name {{ '}}' }} kena OOM"
+          description: "cAdvisor mendeteksi OOM event pada container dalam 5 menit terakhir."

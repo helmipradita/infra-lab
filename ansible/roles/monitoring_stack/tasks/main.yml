@@ -39,8 +39,8 @@
 
 - name: Render konfigurasi Grafana Alloy
   template:
-    src: alloy.alloy.j2
-    dest: /opt/monitoring/alloy.alloy
+    src: alloy.config.alloy.j2
+    dest: /opt/monitoring/alloy.config.alloy
     mode: "0644"
 
 - name: Buat folder provisioning datasource Grafana
@@ -51,8 +51,8 @@
 
 - name: Render datasource Grafana
   template:
-    src: datasources/prometheus.yml.j2
-    dest: /opt/monitoring/provisioning/datasources/prometheus.yml
+    src: datasources/datasources.yml.j2
+    dest: /opt/monitoring/provisioning/datasources/datasources.yml
     mode: "0644"
 
 - name: Buat folder provisioning dashboard Grafana

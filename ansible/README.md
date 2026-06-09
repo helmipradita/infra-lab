@@ -206,7 +206,7 @@ docker inspect grafana --format '{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}}
 - `roles/monitoring_stack/templates/prometheus.yml.j2` -- template config Prometheus, scrape interval, dan rule files
 - `roles/monitoring_stack/templates/alert_rules/infra-lab.rules.yml.j2` -- template Prometheus native alert rules
 - `roles/monitoring_stack/templates/loki.yml.j2` -- template config Loki
-- `roles/monitoring_stack/templates/alloy.alloy.j2` -- template config Grafana Alloy untuk Docker logs
+- `roles/monitoring_stack/templates/alloy.config.alloy.j2` -- template config Grafana Alloy untuk Docker logs
 - `playbooks/deploy-portainer-agent.yml` -- playbook deploy Portainer Agent
 - `playbooks/deploy-monitoring.yml` -- playbook deploy monitoring stack
 

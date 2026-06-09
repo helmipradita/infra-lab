@@ -138,7 +138,7 @@ cpus: "{{ docker_compose_resource_limits['grafana'].cpus }}"
 
 Nilai limit berasal dari `inventory/group_vars/all.yml` dan bisa dioverride per env.
 
-### `ansible/roles/monitoring_stack/templates/datasources/prometheus.yml.j2`
+### `ansible/roles/monitoring_stack/templates/datasources/datasources.yml.j2`
 
 Template ini membuat datasource Prometheus dan Loki otomatis di Grafana.
 
@@ -165,7 +165,7 @@ datasources:
 
 ```mermaid
 flowchart LR
-    Template["datasources/prometheus.yml.j2"] --> Rendered["/opt/monitoring/provisioning/datasources/prometheus.yml"]
+    Template["datasources/datasources.yml.j2"] --> Rendered["/opt/monitoring/provisioning/datasources/datasources.yml"]
     Rendered --> Mount["/etc/grafana/provisioning/datasources"]
     Mount --> Grafana["Grafana auto-load datasources"]
 ```
@@ -229,7 +229,7 @@ schema_config:
 
 Loki tidak diekspos ke public port. Grafana mengakses Loki lewat Docker network internal dengan URL `http://loki:3100`.
 
-### `ansible/roles/monitoring_stack/templates/alloy.alloy.j2`
+### `ansible/roles/monitoring_stack/templates/alloy.config.alloy.j2`
 
 Template ini membuat pipeline Grafana Alloy untuk Docker logs:
 
@@ -290,10 +290,17 @@ Template ini membuat Prometheus native alert rules tanpa Alertmanager. Prometheu
 Rule basic:
 
 - `PrometheusTargetDown`
+- `PrometheusConfigReloadFailed`
 - `NodeHighCPUUsage`
 - `NodeHighMemoryUsage`
 - `NodeRootDiskAlmostFull`
-- `ContainerMissingRecently`
+- `NodeFilesystemReadonly`
+- `CAdvisorContainerMissing`
+- `MonitoringContainerMissing`
+- `PortainerAgentMissing`
+- `ContainerHighMemoryUsage`
+- `ContainerHighCPUUsage`
+- `ContainerOOMKilled`
 
 File hasil render:
 

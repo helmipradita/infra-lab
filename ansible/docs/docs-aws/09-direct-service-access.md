@@ -91,11 +91,11 @@ File provisioning dirender ke server:
 ```text
 /opt/monitoring/prometheus.yml
 /opt/monitoring/alert_rules/infra-lab.rules.yml
-/opt/monitoring/provisioning/datasources/prometheus.yml
+/opt/monitoring/provisioning/datasources/datasources.yml
 /opt/monitoring/provisioning/dashboards/cadvisor.yml
 /opt/monitoring/provisioning/dashboards/cadvisor-dashboard.json
 /opt/monitoring/loki.yml
-/opt/monitoring/alloy.alloy
+/opt/monitoring/alloy.config.alloy
 ```
 
 Datasource yang muncul di Grafana:

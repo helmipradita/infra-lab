@@ -80,10 +80,17 @@ rule_files:
 Rule basic:
 
 - `PrometheusTargetDown` untuk target scrape `up == 0`
+- `PrometheusConfigReloadFailed` untuk reload config Prometheus gagal
 - `NodeHighCPUUsage` dari metric node-exporter
 - `NodeHighMemoryUsage` dari metric node-exporter
 - `NodeRootDiskAlmostFull` dari metric node-exporter
-- `ContainerMissingRecently` dari metric cAdvisor
+- `NodeFilesystemReadonly` dari metric node-exporter
+- `CAdvisorContainerMissing` dari metric cAdvisor
+- `MonitoringContainerMissing` untuk container monitoring utama
+- `PortainerAgentMissing` untuk Portainer Agent
+- `ContainerHighMemoryUsage` dari metric cAdvisor
+- `ContainerHighCPUUsage` dari metric cAdvisor
+- `ContainerOOMKilled` dari metric cAdvisor jika metric tersedia
 
 Cek rules dan alert state:
 

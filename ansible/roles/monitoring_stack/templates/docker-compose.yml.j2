@@ -64,7 +64,7 @@ services:
       - /etc/alloy/config.alloy
       - --storage.path=/var/lib/alloy/data
     volumes:
-      - ./alloy.alloy:/etc/alloy/config.alloy:ro
+      - ./alloy.config.alloy:/etc/alloy/config.alloy:ro
       - alloy_data:/var/lib/alloy/data
       - /var/run/docker.sock:/var/run/docker.sock:ro
     depends_on:
