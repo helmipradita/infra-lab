@@ -44,29 +44,33 @@ Masuk ke:
 
 Chapter lengkap ada di sana (flow file, workflow edit, scaling count, profile AWS, dsb).
 
-## Quick Start Terraform
+## Quick Start Terraform via Makefile
+
+Jalankan dari root repo agar workspace dan `tfvars` selalu terikat per env:
 
 ```bash
-cd terraform
-terraform init
-terraform workspace new dev || true
-terraform workspace new qa || true
-terraform workspace new prod || true
-
-terraform workspace select dev
-AWS_PROFILE=personal terraform plan -var-file=envs/dev.tfvars
-AWS_PROFILE=personal terraform apply -var-file=envs/dev.tfvars
+make terraform-fmt
+make terraform-validate
+make terraform-dev-plan
+make terraform-dev-apply
 ```
 
 Contoh env lain:
 
 ```bash
-terraform workspace select qa
-AWS_PROFILE=personal terraform plan -var-file=envs/qa.tfvars
-
-terraform workspace select prod
-AWS_PROFILE=personal terraform plan -var-file=envs/prod.tfvars
+make terraform-qa-plan
+make terraform-prod-plan
 ```
+
+```mermaid
+flowchart LR
+    Make["make terraform-<env>-plan"] --> WS["workspace <env>"]
+    WS --> Vars["envs/<env>.tfvars"]
+    Vars --> Plan["terraform plan/apply"]
+    Plan --> AWS["AWS_PROFILE=personal"]
+```
+
+Detail target Terraform Makefile ada di [terraform/docs/13-terraform-makefile-targets.md](terraform/docs/13-terraform-makefile-targets.md).
 
 ## Ansible Docs
 

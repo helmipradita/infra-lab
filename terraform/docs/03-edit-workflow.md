@@ -4,10 +4,10 @@
 
 ```mermaid
 flowchart LR
-    E["Edit file"] --> FMT["terraform fmt"]
-    FMT --> VAL["terraform validate"]
-    VAL --> PLAN["terraform plan"]
-    PLAN --> APPLY["terraform apply"]
+    E["Edit file"] --> FMT["make terraform-fmt"]
+    FMT --> VAL["make terraform-validate"]
+    VAL --> PLAN["make terraform-<env>-plan"]
+    PLAN --> APPLY["make terraform-<env>-apply"]
 ```
 
 ## Kalau ubah apa, edit file mana?
@@ -59,8 +59,11 @@ output "instance_arns" {
 
 ## Checklist sebelum apply
 
-- `terraform fmt`
-- `terraform validate`
-- `terraform workspace select <env>`
-- `terraform plan -var-file=envs/<env>.tfvars` (review)
-- baru `terraform apply -var-file=envs/<env>.tfvars`
+Jalur utama dari root repo:
+
+- `make terraform-fmt`
+- `make terraform-validate`
+- `make terraform-<env>-plan` (review)
+- baru `make terraform-<env>-apply`
+
+Target Makefile otomatis menjalankan `terraform workspace select <env> || terraform workspace new <env>` dan memakai `envs/<env>.tfvars`. Detail lengkap lihat [13-terraform-makefile-targets.md](13-terraform-makefile-targets.md).

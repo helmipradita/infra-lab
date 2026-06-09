@@ -1,8 +1,8 @@
-environment         = "dev"
-instance_type       = "c7i-flex.large"
-instance_count                     = 1
-enable_eip                         = true
-trusted_cidr_blocks                = ["203.0.113.10/32", "203.0.113.20/32", "203.0.113.30/32"]
+environment                       = "dev"
+instance_type                     = "c7i-flex.large"
+instance_count                    = 1
+enable_eip                        = true
+trusted_cidr_blocks               = ["203.0.113.10/32", "203.0.113.20/32", "203.0.113.30/32"]
 root_volume_size                  = 16
 root_volume_encrypted             = true
 root_volume_delete_on_termination = true
