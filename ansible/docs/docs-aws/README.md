@@ -128,7 +128,7 @@ Semua variable Ansible hidup di `group_vars/`. Role `defaults/` sengaja kosong k
 
 | Workspace | Link | Posture |
 |---|---|---|
-| `dev` | [dev/README.md](dev/README.md) | Lab, Grafana/Prometheus/Portainer Agent terbuka |
+| `dev` | [dev/README.md](dev/README.md) | Lab, Grafana/Prometheus/Portainer Agent via CIDR Terraform |
 | `qa` | [qa/README.md](qa/README.md) | Terbatas, hanya observability UI |
 | `prod` | [prod/README.md](prod/README.md) | Ketat, tidak ada extra direct lab ports |
 

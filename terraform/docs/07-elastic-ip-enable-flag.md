@@ -27,7 +27,7 @@ variable "enable_eip" {
 ```
 
 Di env file:
-- `envs/dev.tfvars` -> `enable_eip = false`
+- `envs/dev.tfvars` -> `enable_eip = true`
 - `envs/qa.tfvars` -> `enable_eip = false`
 - `envs/prod.tfvars` -> `enable_eip = true`
 
@@ -69,32 +69,26 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    DEV[dev\ninstance_count=1\nenable_eip=false] --> R1[EC2 only]
+    DEV[dev\ninstance_count=1\nenable_eip=true] --> R1[EC2 + EIP per instance]
     QA[qa\ninstance_count=2\nenable_eip=false] --> R2[EC2 only]
     PROD[prod\ninstance_count=3\nenable_eip=true] --> R3[EC2 + EIP per instance]
 ```
 
 ---
 
-## Cara run yang benar (wajib pakai var-file)
+## Cara run yang benar
 
-`workspace` tidak otomatis load `envs/<env>.tfvars`.
+Jalur utama dari root repo adalah Makefile agar workspace dan `tfvars` selalu dipasangkan:
 
 ```bash
-terraform workspace select dev
-terraform plan  -var-file=envs/dev.tfvars
-terraform apply -var-file=envs/dev.tfvars
-
-terraform workspace select qa
-terraform plan  -var-file=envs/qa.tfvars
-terraform apply -var-file=envs/qa.tfvars
-
-terraform workspace select prod
-terraform plan  -var-file=envs/prod.tfvars
-terraform apply -var-file=envs/prod.tfvars
+make terraform-dev-plan
+make terraform-qa-plan
+make terraform-prod-plan
 ```
 
-Kalau lupa `-var-file`, env bisa ketuker nilai (contoh: `qa` kebaca nilai `dev`).
+Target tersebut menjalankan `terraform workspace select <env> || terraform workspace new <env>` lalu memakai `-var-file=envs/<env>.tfvars`.
+
+Raw Terraform tetap bisa dipakai untuk debug, tapi wajib pair workspace dan var-file secara manual. Kalau lupa `-var-file`, env bisa ketuker nilai.
 
 ---
 

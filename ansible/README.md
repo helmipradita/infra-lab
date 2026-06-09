@@ -7,15 +7,19 @@ Folder ini berisi automation untuk bootstrap EC2 setelah infrastruktur dibuat ol
 Ansible dipakai untuk masuk ke EC2 via SSH lalu menyiapkan runtime aplikasi.
 
 Current setup:
-- Install Docker Engine
+- Baseline OS: package utilitas, timezone, dan time sync
+- Security update otomatis via unattended-upgrades
+- SSH hardening: password login off, root login off, public key auth on
+- Swap fallback per environment untuk membantu instance kecil
+- Install Docker Engine dan add user `ubuntu` ke group `docker`
 - Install Docker Compose plugin
-- Add user `ubuntu` ke group `docker`
 - Optional install NVM + Node.js LTS per environment
 - Deploy Portainer Agent di port `9001` untuk dikelola dari Portainer Server central di device local
 - Deploy monitoring stack direct: Grafana `3000`, Prometheus `9090`, Node Exporter, cAdvisor, Loki, Alloy
 - Provision datasource Prometheus dan Loki otomatis di Grafana
 - Provision dashboard cAdvisor Docker Insights otomatis di Grafana
 - Provision Prometheus native alert rules untuk belajar state `inactive`, `pending`, dan `firing` tanpa Alertmanager
+- Configure Prometheus/Loki retention dan Docker log rotation dari `group_vars`
 
 ## Flow Terraform ke Ansible
 
@@ -24,12 +28,11 @@ flowchart LR
     T["Terraform\ncreate EC2"] --> O["terraform output public_ips"]
     O --> H["ansible/inventory/hosts\ntempel IP lokal"]
     H --> P["ansible/site.yml\nbootstrap"]
-    P --> D["roles/docker\ninstall Docker"]
-    P --> C["roles/compose\ninstall Compose"]
-    P --> N["roles/nvm_lts\noptional Node LTS"]
-    D --> S["deploy app stacks"]
-    C --> S
-    N --> S
+    P --> Base["os_baseline + unattended_upgrades\nssh_hardening + swap"]
+    Base --> D["roles/docker\ninstall Docker"]
+    D --> C["roles/compose\ninstall Compose"]
+    C --> N["roles/nvm_lts\noptional Node LTS"]
+    N --> S["deploy app stacks"]
     S --> Agent["Portainer Agent :9001"]
     S --> Monitoring["Grafana :3000\nPrometheus :9090\nExporters + Logs + Alert rules"]
     Local["Local device\nPortainer Server"] --> Agent
@@ -46,6 +49,10 @@ ansible/
 │   ├── hosts
 │   └── group_vars/
 ├── roles/
+│   ├── os_baseline/
+│   ├── unattended_upgrades/
+│   ├── ssh_hardening/
+│   ├── swap/
 │   ├── docker/
 │   ├── compose/
 │   ├── nvm_lts/
@@ -150,6 +157,33 @@ cd ansible
 ansible-playbook site.yml --limit dev
 ansible-playbook playbooks/deploy-monitoring.yml --limit dev
 ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev
+```
+
+## Variable dinamis dari group_vars
+
+Sebagian besar setting runtime dikontrol dari `inventory/group_vars/all.yml`, lalu bisa dioverride per env di `inventory/group_vars/dev.yml`, `qa.yml`, atau `prod.yml`.
+
+| Area | Variable utama | Default |
+|---|---|---|
+| OS baseline | `os_baseline_timezone`, `os_baseline_packages` | `Asia/Jakarta`, utilitas dasar |
+| Security updates | `unattended_upgrades_enabled`, `unattended_upgrades_auto_reboot` | enabled, auto reboot off |
+| SSH hardening | `ssh_password_authentication`, `ssh_permit_root_login` | password/root login off |
+| Swap fallback | `swap_enabled`, `swap_size_mb`, `swap_swappiness` | enabled, 512 MiB, swappiness 10 |
+| Docker | `docker_apt_arch` | `amd64` |
+| NVM | `install_nvm_lts`, `nvm_version`, `node_lts_alias` | disabled global, `v0.40.3`, `lts/*` |
+| Monitoring | `prometheus_scrape_interval`, `prometheus_evaluation_interval` | `15s`, `15s` |
+| Storage | `prometheus_retention_*`, `loki_retention_period` | `7d`/`2GB`, `168h` |
+| Logs | `docker_log_max_size`, `docker_log_max_file` | `10m`, `3` |
+| Compose limits | `docker_compose_resource_limits` | per service |
+
+```mermaid
+flowchart TB
+    All["group_vars/all.yml\ndefault global"] --> Dev["group_vars/dev.yml\noverride dev"]
+    All --> QA["group_vars/qa.yml\noverride qa"]
+    All --> Prod["group_vars/prod.yml\noverride prod"]
+    Dev --> Roles["roles membaca variable"]
+    QA --> Roles
+    Prod --> Roles
 ```
 
 ## Prometheus native alert rules
@@ -258,6 +292,7 @@ Referensi konsep:
 10. [docs/docs-aws/09-direct-service-access.md](docs/docs-aws/09-direct-service-access.md)
 11. [docs/docs-aws/10-playbooks-roles-and-jinja-templates.md](docs/docs-aws/10-playbooks-roles-and-jinja-templates.md)
 12. [docs/docs-aws/11-grafana-alerting-plan.md](docs/docs-aws/11-grafana-alerting-plan.md)
+13. [docs/docs-aws/12-vm-baseline-hardening.md](docs/docs-aws/12-vm-baseline-hardening.md)
 
 Provider coming soon:
 

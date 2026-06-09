@@ -20,7 +20,7 @@ sequenceDiagram
     User->>ANS: ansible ping / syntax-check
     ANS->>EC2: SSH ke host
     User->>ANS: ansible-playbook site.yml --limit <env>
-    ANS->>EC2: bootstrap Docker + Compose + optional NVM
+    ANS->>EC2: OS baseline + SSH + swap + Docker + Compose + optional NVM
 ```
 
 ## 1) Ambil IP dari Terraform

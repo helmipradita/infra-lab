@@ -25,12 +25,11 @@ Artinya Terraform bikin:
 - `envs/qa.tfvars` -> `instance_count = 2`
 - `envs/prod.tfvars` -> `instance_count = 3`
 
-Apply per env lewat workspace:
+Apply per env lewat Makefile dari root repo:
 
 ```bash
-terraform workspace select dev
-terraform plan  -var-file=envs/dev.tfvars
-terraform apply -var-file=envs/dev.tfvars
+make terraform-dev-plan
+make terraform-dev-apply
 ```
 
 ### Scale 3 -> 1 (contoh)
@@ -41,12 +40,11 @@ Edit file env yang aktif, misal `envs/qa.tfvars`:
 instance_count = 1
 ```
 
-Lalu:
+Lalu dari root repo:
 
 ```bash
-terraform workspace select qa
-terraform plan  -var-file=envs/qa.tfvars
-terraform apply -var-file=envs/qa.tfvars
+make terraform-qa-plan
+make terraform-qa-apply
 ```
 
 Terraform akan destroy index tertinggi dulu (`[2]`, `[1]`), keep `[0]`.
@@ -70,8 +68,13 @@ terraform destroy -target='aws_instance.basic_ec2[1]'
 `-target` itu operasi parsial. Best practice setelah itu:
 
 ```bash
-terraform workspace select <env>
-terraform plan -var-file=envs/<env>.tfvars
+make terraform-<env>-plan
+```
+
+Contoh:
+
+```bash
+make terraform-qa-plan
 ```
 
 Supaya lihat drift/perubahan sisa.

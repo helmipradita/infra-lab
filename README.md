@@ -4,6 +4,7 @@ Sandbox Infrastructure as Code multi-provider untuk Terraform, Ansible, Docker, 
 
 Repo ini dipisah biar scalable:
 - Root README = overview + index
+- Root Makefile = shortcut Terraform dan Ansible
 - Detail Terraform = `terraform/docs/`
 - Detail Ansible = `ansible/docs/`
 - Runtime bootstrap/deploy = `ansible/`
@@ -86,6 +87,7 @@ Referensi penting:
 - [Direct service access](ansible/docs/docs-aws/09-direct-service-access.md)
 - [Playbooks, roles, dan Jinja templates](ansible/docs/docs-aws/10-playbooks-roles-and-jinja-templates.md)
 - [Grafana/Prometheus alerting plan](ansible/docs/docs-aws/11-grafana-alerting-plan.md)
+- [VM baseline hardening](ansible/docs/docs-aws/12-vm-baseline-hardening.md)
 
 ## Quick Start Ansible via Makefile
 
@@ -105,7 +107,7 @@ flowchart LR
     INV --> PING["make ansible-dev-ping"]
     PING --> SYNTAX["make ansible-dev-syntax"]
     SYNTAX --> DEPLOY["make ansible-dev-deploy"]
-    DEPLOY --> BOOT["site.yml\nDocker + Compose + NVM dev"]
+    DEPLOY --> BOOT["site.yml\nOS baseline + Docker\nCompose + NVM dev"]
     DEPLOY --> MON["deploy-monitoring.yml\nGrafana + Prometheus"]
     DEPLOY --> PORT["deploy-portainer-agent.yml\nPortainer Agent"]
 ```

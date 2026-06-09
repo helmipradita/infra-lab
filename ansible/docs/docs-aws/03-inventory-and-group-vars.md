@@ -103,17 +103,48 @@ Contoh:
 ```yaml
 ---
 install_nvm_lts: false
+swap_enabled: true
+swap_size_mb: 512
+prometheus_scrape_interval: "15s"
 ```
 
 `inventory/group_vars/dev.yml`
 ```yaml
 ---
 install_nvm_lts: true
+unattended_upgrades_auto_reboot: true
+swap_size_mb: 1024
 ```
 
 Hasilnya:
 - Host `dev` install NVM LTS
-- Host `qa` dan `prod` tidak install NVM LTS kecuali di-override
+- Host `dev` auto reboot untuk unattended upgrades
+- Host `dev` memakai swap 1024 MiB
+- Host lain tetap mewarisi default global kecuali ada override masing-masing
+
+## Kategori variable global
+
+`inventory/group_vars/all.yml` adalah source of truth untuk default lintas env.
+
+| Kategori | Variable | Fungsi |
+|---|---|---|
+| OS baseline | `os_baseline_timezone`, `os_baseline_packages` | Timezone, package utilitas, dan debugging tools |
+| Security update | `unattended_upgrades_enabled`, `unattended_upgrades_auto_reboot`, `unattended_upgrades_auto_reboot_time` | Automatic security update dan policy reboot |
+| SSH hardening | `ssh_password_authentication`, `ssh_permit_root_login`, `ssh_pubkey_authentication` | Drop-in config SSH key-based |
+| Swap fallback | `swap_enabled`, `swap_file_path`, `swap_size_mb`, `swap_swappiness` | Swapfile untuk instance kecil |
+| Docker | `docker_apt_arch` | Architecture repository Docker APT |
+| NVM | `install_nvm_lts`, `nvm_version`, `node_lts_alias` | Install Node.js LTS via NVM jika env mengaktifkan |
+| Prometheus | `prometheus_scrape_interval`, `prometheus_evaluation_interval`, `prometheus_alert_*` | Scrape, evaluasi, threshold, dan durasi alert |
+| Retention/logs | `prometheus_retention_*`, `loki_retention_period`, `docker_log_*` | Batas storage metrics/logs dan Docker json-file logs |
+| Compose limits | `docker_compose_resource_limits_enabled`, `docker_compose_resource_limits` | `mem_limit` dan `cpus` per service |
+
+```mermaid
+flowchart LR
+    Vars["group_vars/all.yml"] --> Baseline["OS + security + swap"]
+    Vars --> Runtime["Docker + NVM"]
+    Vars --> Monitoring["Prometheus + Loki + logs"]
+    Vars --> Limits["Compose resource limits"]
+```
 
 ## Resource limit Docker Compose
 

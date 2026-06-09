@@ -73,8 +73,7 @@ Success! The configuration is valid.
 ### Plan dev
 
 ```bash
-terraform workspace select dev
-AWS_PROFILE=personal terraform plan -var-file=envs/dev.tfvars
+make terraform-dev-plan
 ```
 
 Expected di output plan:
@@ -88,8 +87,7 @@ Expected di output plan:
 ### Plan qa
 
 ```bash
-terraform workspace select qa
-AWS_PROFILE=personal terraform plan -var-file=envs/qa.tfvars
+make terraform-qa-plan
 ```
 
 Expected untuk `qa`:
@@ -105,8 +103,7 @@ Expected untuk `qa`:
 ### Plan prod
 
 ```bash
-terraform workspace select prod
-AWS_PROFILE=personal terraform plan -var-file=envs/prod.tfvars
+make terraform-prod-plan
 ```
 
 Expected untuk `prod`:

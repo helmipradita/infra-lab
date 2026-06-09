@@ -5,8 +5,7 @@ Dokumen ini merangkum konfigurasi workspace `dev` saat ini.
 ## Terraform workspace
 
 ```bash
-terraform workspace select dev
-AWS_PROFILE=personal terraform plan -var-file=envs/dev.tfvars
+make terraform-dev-plan
 ```
 
 ## Instance
@@ -16,7 +15,7 @@ AWS_PROFILE=personal terraform plan -var-file=envs/dev.tfvars
 | Environment | `dev` |
 | Instance type | `c7i-flex.large` |
 | Instance count | `1` |
-| EIP | `false` |
+| EIP | `true` |
 | Root volume | 16 GiB gp3 |
 | AMI | Ubuntu 26.04 Resolute amd64 |
 
@@ -34,11 +33,11 @@ Default inbound dari variables:
 
 | Service | Port | Protocol | CIDR |
 |---|---:|---|---|
-| Grafana UI | `3000` | TCP | `0.0.0.0/0` |
-| Prometheus UI | `9090` | TCP | `0.0.0.0/0` |
-| Portainer Agent lab access | `9001` | TCP | `0.0.0.0/0` |
+| Grafana UI | `3000` | TCP | `trusted_cidr_blocks` |
+| Prometheus UI | `9090` | TCP | `trusted_cidr_blocks` |
+| Portainer Agent lab access | `9001` | TCP | `trusted_cidr_blocks` |
 
-Portainer Agent `9001` sengaja lab-open di `dev`. Untuk setup yang lebih aman, ganti CIDR ke public IP device local atau management host `/32`.
+`trusted_cidr_blocks` dev saat ini berisi tiga source `/32`, sehingga port lab tidak lagi memakai `0.0.0.0/0` untuk extra ingress.
 
 ## Outbound rules dev
 
@@ -86,7 +85,7 @@ flowchart TB
 16 GiB gp3 disk
 Ubuntu AMI ami-091138d0f0d41ff90
 Public IP enabled
-No Elastic IP
+Elastic IP enabled
 SG: basic-ec2-web-ssh-dev
 Inbound: SSH, HTTP, HTTPS + Grafana 3000 + Prometheus 9090 + Portainer Agent 9001
 Outbound: all traffic ke 0.0.0.0/0
@@ -94,16 +93,10 @@ Outbound: all traffic ke 0.0.0.0/0
 
 ## Catatan keamanan
 
-Konfigurasi `dev` masih dibuat longgar untuk eksperimen.
+Konfigurasi `dev` masih dibuat untuk eksperimen, tetapi extra ingress lab sudah dibatasi lewat `trusted_cidr_blocks` berisi source `/32`.
 
-Untuk pemakaian yang lebih aman, ubah port sensitif dari:
-
-```hcl
-cidr_blocks = ["0.0.0.0/0"]
-```
-
-menjadi IP admin:
+Untuk pemakaian yang lebih aman, pastikan semua source CIDR sensitif tetap berupa IP admin atau management host:
 
 ```hcl
-cidr_blocks = ["IP_KAMU/32"]
+trusted_cidr_blocks = ["IP_KAMU/32"]
 ```

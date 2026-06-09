@@ -6,10 +6,14 @@ Terraform provider AWS baca credential dari AWS SDK chain.
 
 Kalau banyak profile di `~/.aws/credentials`, `AWS_PROFILE` pilih profile yang dipakai command sekarang.
 
-Contoh aman (pakai env file):
+Contoh aman dari root repo:
 ```bash
-terraform workspace select dev
-AWS_PROFILE=personal terraform plan -var-file=envs/dev.tfvars
+make terraform-dev-plan
+```
+
+Override profile jika perlu:
+```bash
+make terraform-dev-plan AWS_PROFILE=infra-lab
 ```
 
 ## Setup profile baru
@@ -26,30 +30,20 @@ AWS_PROFILE=infra-lab aws sts get-caller-identity
 
 ## Pola run command
 
-Dari folder `terraform/`:
+Dari root repo, gunakan Makefile:
 
 ```bash
-AWS_PROFILE=personal terraform fmt
-AWS_PROFILE=personal terraform validate
+make terraform-fmt
+make terraform-validate
+
+make terraform-dev-plan
+make terraform-dev-apply
+
+make terraform-qa-plan
+make terraform-prod-plan
 ```
 
-Dengan env + workspace:
-
-```bash
-terraform workspace new dev  || true
-terraform workspace new qa   || true
-terraform workspace new prod || true
-
-terraform workspace select dev
-AWS_PROFILE=personal terraform plan  -var-file=envs/dev.tfvars
-AWS_PROFILE=personal terraform apply -var-file=envs/dev.tfvars
-
-terraform workspace select qa
-AWS_PROFILE=personal terraform plan  -var-file=envs/qa.tfvars
-
-terraform workspace select prod
-AWS_PROFILE=personal terraform plan  -var-file=envs/prod.tfvars
-```
+Makefile memakai default `AWS_PROFILE=personal` dan otomatis memasangkan workspace dengan `envs/<env>.tfvars`.
 
 ## Set default profile per shell session
 
@@ -57,15 +51,14 @@ AWS_PROFILE=personal terraform plan  -var-file=envs/prod.tfvars
 export AWS_PROFILE=personal
 ```
 
-Setelah ini, command tetap harus bawa `-var-file` sesuai env:
+Setelah ini, Makefile tetap bisa dipakai tanpa override profile:
 
 ```bash
-terraform workspace select dev
-terraform plan  -var-file=envs/dev.tfvars
-terraform apply -var-file=envs/dev.tfvars
+make terraform-dev-plan
+make terraform-dev-apply
 ```
 
-Hindari `terraform plan/apply` polos tanpa `-var-file` di workflow multi-env.
+Hindari `terraform plan/apply` polos tanpa `-var-file` di workflow multi-env. Detail Makefile lihat [13-terraform-makefile-targets.md](13-terraform-makefile-targets.md).
 
 ## Diagram credential resolution
 

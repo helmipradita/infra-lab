@@ -18,15 +18,15 @@ Terraform hanya membuat infrastruktur AWS. Install Docker, Docker Compose, NVM, 
 
 ```mermaid
 flowchart TB
-    CMD["terraform workspace select <env>\nterraform apply -var-file=envs/<env>.tfvars"]
+    CMD["make terraform-<env>-plan/apply\nworkspace + envs/<env>.tfvars"]
 
     CMD --> DEV["workspace: dev\nstate dev"]
     CMD --> QA["workspace: qa\nstate qa"]
     CMD --> PROD["workspace: prod\nstate prod"]
 
-    DEV --> DEVVARS["envs/dev.tfvars\ninstance_count = 1\nextra ports lengkap\nenable_eip = false"]
-    QA --> QAVARS["envs/qa.tfvars\ninstance_count = 2\nextra ports terbatas\nenable_eip = false"]
-    PROD --> PRODVARS["envs/prod.tfvars\ninstance_count = 3\nextra ports kosong\nenable_eip = true"]
+    DEV --> DEVVARS["envs/dev.tfvars\ncount 1, c7i-flex.large\nextra ports 3000/9090/9001\nenable_eip = true"]
+    QA --> QAVARS["envs/qa.tfvars\ncount 2, t3.micro\nextra ports 3000/9090\nenable_eip = false"]
+    PROD --> PRODVARS["envs/prod.tfvars\ncount 3, t3.micro\nextra ports kosong\nenable_eip = true"]
 ```
 
 Catatan penting:
@@ -36,11 +36,11 @@ workspace = pemisah state
 tfvars    = nilai konfigurasi environment
 ```
 
-Jadi selalu pair:
+Jadi selalu pair. Jalur utama repo ini memakai Makefile:
 
 ```bash
-terraform workspace select dev
-terraform apply -var-file=envs/dev.tfvars
+make terraform-dev-plan
+make terraform-dev-apply
 ```
 
 ## Resource yang dibuat `terraform apply`
