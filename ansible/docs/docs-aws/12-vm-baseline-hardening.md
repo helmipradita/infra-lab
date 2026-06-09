@@ -91,7 +91,15 @@ Fungsi:
 - enable automatic security updates
 - auto reboot default `false`, agar service tidak restart mendadak
 
-`dev` override auto reboot menjadi `true`. `qa` dan `prod` tetap `false`.
+Default global di `group_vars/all.yml` adalah enabled dan auto reboot `false`. Environment file tetap menulis decision eksplisit:
+
+| Env | `unattended_upgrades_enabled` | `unattended_upgrades_auto_reboot` |
+|---|---:|---:|
+| `dev` | `true` | `true` |
+| `qa` | `true` | `false` |
+| `prod` | `true` | `false` |
+
+`dev` boleh auto reboot untuk lab. `qa` dan `prod` tetap butuh reboot manual/terjadwal.
 
 ## `ssh_hardening`
 
@@ -135,19 +143,39 @@ Variable:
 ```yaml
 swap_enabled: true
 swap_file_path: /swapfile
-swap_size_mb: 1024
+swap_size_mb: 512
 swap_swappiness: 10
 ```
 
 Fungsi:
 
-- membuat swapfile 1 GiB secara default
+- membuat swapfile 512 MiB secara default, lalu bisa dioverride per environment
 - set permission `0600`
 - format dan enable swap
 - persist swap di `/etc/fstab`
 - set `vm.swappiness`
 
 Swap membantu instance kecil seperti `t3.micro` menjalankan Docker dan monitoring stack lebih stabil.
+
+`swap_file_path` dan `swap_swappiness` hanya ditulis di `group_vars/all.yml` sebagai default global agar tidak redundant di setiap env. Environment file hanya menulis decision yang ingin ditegaskan:
+
+| Env | `swap_enabled` | `swap_size_mb` | Default yang diwarisi |
+|---|---:|---:|---|
+| `dev` | `true` | `1024` | `swap_file_path`, `swap_swappiness` |
+| `qa` | `true` | `1024` | `swap_file_path`, `swap_swappiness` |
+| `prod` | `true` | `2048` | `swap_file_path`, `swap_swappiness` |
+
+## NVM per environment
+
+`install_nvm_lts` default global tetap `false`, lalu setiap environment menulis decision eksplisit:
+
+| Env | `install_nvm_lts` |
+|---|---:|
+| `dev` | `true` |
+| `qa` | `true` |
+| `prod` | `true` |
+
+Pattern ini membuat env behavior mudah dipelajari tanpa mengubah role/playbook.
 
 ## Validasi
 

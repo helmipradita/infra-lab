@@ -1,5 +1,9 @@
 ---
 # Override khusus environment qa
+install_nvm_lts: true
+
+unattended_upgrades_enabled: true
 unattended_upgrades_auto_reboot: false
+
 swap_enabled: true
 swap_size_mb: 1024

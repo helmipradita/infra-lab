@@ -117,9 +117,9 @@ Portainer Server UI tidak diinstall di EC2 target. UI Portainer berjalan di devi
 
 ```mermaid
 flowchart TB
-    ALL["group_vars/all.yml\ndefaults untuk semua workspace"] --> DEV["group_vars/dev.yml\ninstall_nvm_lts: true"]
-    ALL --> QA["group_vars/qa.yml\n(empty, pakai defaults)"]
-    ALL --> PROD["group_vars/prod.yml\n(empty, pakai defaults)"]
+    ALL["group_vars/all.yml\ndefaults untuk semua workspace"] --> DEV["group_vars/dev.yml\nNVM on, auto reboot on, swap 1 GiB"]
+    ALL --> QA["group_vars/qa.yml\nNVM on, auto reboot off, swap 1 GiB"]
+    ALL --> PROD["group_vars/prod.yml\nNVM on, auto reboot off, swap 2 GiB"]
 ```
 
 Semua variable Ansible hidup di `group_vars/`. Role `defaults/` sengaja kosong karena semua project saat ini hanya 1 repo.
