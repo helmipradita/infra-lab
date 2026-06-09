@@ -67,7 +67,7 @@ flowchart TB
     EIP --> O5["output: eip_public_ips"]
 ```
 
-Terraform berhenti di provisioning infra. Terraform **tidak** install Docker, Docker Compose, NVM, reverse proxy, database, atau aplikasi.
+Terraform berhenti di provisioning infra. Terraform **tidak** install OS packages, Docker, Docker Compose, NVM, database, atau aplikasi.
 
 ## Security group: inbound dan outbound
 
@@ -139,7 +139,7 @@ sequenceDiagram
     TF-->>User: terraform output public_ips
     User->>INV: paste public IP ke group [dev]
     User->>ANS: ansible-playbook site.yml --limit dev
-    ANS->>EC2: install Docker, Compose, optional NVM
+    ANS->>EC2: OS baseline, security updates, SSH hardening, swap, Docker, Compose, optional NVM
 ```
 
 `ansible/inventory/hosts` adalah sumber IP runtime untuk target SSH Ansible.
@@ -149,13 +149,17 @@ sequenceDiagram
 ```mermaid
 flowchart TB
     Fresh["Fresh EC2 Ubuntu\nsetelah terraform apply"]
+    Baseline["roles: os_baseline + unattended_upgrades\npackages, timezone, security updates"]
+    Hardening["roles: ssh_hardening + swap\nkey-based SSH, no root/password login, swapfile"]
     DockerRole["role: docker\nca-certificates, curl, gnupg\ndocker-ce, docker-ce-cli, containerd.io"]
     ComposeRole["role: compose\ndocker-compose-plugin"]
     NvmRole["role: nvm_lts\noptional NVM + Node.js LTS"]
     Ready["Host siap menjalankan\nDocker Compose workloads"]
     Apps["App stacks\nPortainer Agent / Monitoring\nplaybook terpisah"]
 
-    Fresh --> DockerRole
+    Fresh --> Baseline
+    Baseline --> Hardening
+    Hardening --> DockerRole
     DockerRole --> ComposeRole
     ComposeRole --> NvmRole
     NvmRole --> Ready
@@ -191,6 +195,11 @@ Terraform tidak install software di dalam host:
 
 Ansible `site.yml` install bootstrap dasar:
 
+- OS baseline packages dari `os_baseline_packages`
+- timezone dan time sync
+- unattended security upgrades
+- SSH hardening: password login off, root login off, public key auth on
+- swapfile jika `swap_enabled=true`
 - prerequisite Docker: `ca-certificates`, `curl`, `gnupg`
 - Docker Engine: `docker-ce`, `docker-ce-cli`, `containerd.io`
 - Docker Compose plugin: `docker-compose-plugin`

@@ -1,7 +1,10 @@
 environment    = "qa"
-instance_type  = "t3.micro"
-instance_count = 2
-enable_eip     = false
+instance_type                      = "t3.micro"
+instance_count                     = 2
+enable_eip                         = false
+root_volume_size                  = 16
+root_volume_encrypted             = true
+root_volume_delete_on_termination = true
 
 extra_ingress_rules = [
   {

@@ -1,0 +1,3 @@
+PasswordAuthentication {{ 'yes' if ssh_password_authentication | bool else 'no' }}
+PermitRootLogin {{ 'yes' if ssh_permit_root_login | bool else 'no' }}
+PubkeyAuthentication {{ 'yes' if ssh_pubkey_authentication | bool else 'no' }}

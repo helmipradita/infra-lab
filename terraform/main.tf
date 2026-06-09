@@ -82,8 +82,15 @@ resource "aws_instance" "basic_ec2" {
   vpc_security_group_ids      = [aws_security_group.web_ssh.id]
 
   root_block_device {
-    volume_size = var.root_volume_size
-    volume_type = var.root_volume_type
+    volume_size           = var.root_volume_size
+    volume_type           = var.root_volume_type
+    encrypted             = var.root_volume_encrypted
+    delete_on_termination = var.root_volume_delete_on_termination
+
+    tags = {
+      Name        = "${var.instance_name_prefix}-${var.environment}-${count.index + 1}-root"
+      Environment = var.environment
+    }
   }
 
   tags = {

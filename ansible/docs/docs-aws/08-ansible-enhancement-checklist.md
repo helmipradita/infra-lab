@@ -22,10 +22,11 @@ flowchart TB
 
 ## Bootstrap server
 
-- [ ] Tambah hardening keamanan dasar
-- [ ] Tambah timezone setup
-- [ ] Tambah swap file untuk instance kecil jika dibutuhkan
-- [ ] Tambah package umum (`git`, `unzip`, `jq`, dll) jika sudah jelas dibutuhkan
+- [x] Tambah hardening keamanan dasar via `ssh_hardening`
+- [x] Tambah timezone setup via `os_baseline`
+- [x] Tambah swap file untuk instance kecil via `swap`
+- [x] Tambah package umum (`git`, `unzip`, `jq`, dll) via `os_baseline`
+- [x] Tambah unattended security upgrades via `unattended_upgrades`
 
 ## Workload Docker
 

@@ -14,7 +14,7 @@ sequenceDiagram
 
     TF->>EC2: create instance + SG + optional EIP
     TF-->>ANS: output public_ips
-    ANS->>EC2: site.yml (docker + compose + optional nvm)
+    ANS->>EC2: site.yml (OS baseline + security updates + SSH hardening + swap + docker + compose + optional nvm)
     ANS->>EC2: deploy-portainer-agent.yml
     ANS->>EC2: deploy-monitoring.yml
     EC2->>Docker: Docker Engine + Compose ready
@@ -37,6 +37,10 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     subgraph Bootstrap["site.yml"]
+      OS["os_baseline\npackages + timezone"]
+      Upgrades["unattended_upgrades\nsecurity updates"]
+      SSH["ssh_hardening\nkey-based SSH"]
+      Swap["swap\n/swapfile"]
       Docker["docker\ninstall Docker Engine"]
       Compose["compose\ninstall Compose plugin"]
       NVM["nvm_lts\noptional Node.js LTS"]
@@ -48,13 +52,17 @@ flowchart LR
     end
 
     Local["Local device\nPortainer Server"] --> Agent
-    Docker --> Compose --> NVM
+    OS --> Upgrades --> SSH --> Swap --> Docker --> Compose --> NVM
     NVM -.-> Agent
     NVM -.-> Monitoring
 ```
 
 | Role | Fungsi | Variable source |
 |---|---|---|
+| `os_baseline` | Install package dasar, timezone, time sync | `group_vars/all.yml` (`os_baseline_*`) |
+| `unattended_upgrades` | Enable automatic security updates | `group_vars/all.yml` (`unattended_upgrades_*`) |
+| `ssh_hardening` | Disable SSH password/root login, keep public key auth | `group_vars/all.yml` (`ssh_*`) |
+| `swap` | Setup swapfile untuk instance kecil | `group_vars/all.yml` (`swap_*`) |
 | `docker` | Install Docker Engine via APT | `group_vars/all.yml` (`docker_apt_arch`) |
 | `compose` | Install Docker Compose v2 plugin | - |
 | `nvm_lts` | Install NVM + Node.js LTS | `group_vars/all.yml` (`nvm_version`, `node_lts_alias`) |
@@ -65,7 +73,7 @@ flowchart LR
 
 | Playbook | Fungsi | Run |
 |---|---|---|
-| `site.yml` | Bootstrap dasar: Docker + Compose + optional NVM | `ansible-playbook site.yml --limit dev` |
+| `site.yml` | Bootstrap dasar: OS baseline + security updates + SSH hardening + swap + Docker + Compose + optional NVM | `ansible-playbook site.yml --limit dev` |
 | `playbooks/deploy-portainer-agent.yml` | Deploy Portainer Agent | `ansible-playbook playbooks/deploy-portainer-agent.yml --limit dev` |
 | `playbooks/deploy-monitoring.yml` | Deploy monitoring stack | `ansible-playbook playbooks/deploy-monitoring.yml --limit dev` |
 
@@ -86,7 +94,7 @@ make ansible-dev-deploy
 flowchart LR
     DevPing["ansible-dev-ping"] --> DevSyntax["ansible-dev-syntax"]
     DevSyntax --> DevDeploy["ansible-dev-deploy"]
-    DevDeploy --> Site["site.yml\nDocker + Compose + NVM"]
+    DevDeploy --> Site["site.yml\nBaseline + Docker + Compose + NVM"]
     DevDeploy --> Monitoring["deploy-monitoring.yml\nGrafana + Prometheus + Exporters"]
     DevDeploy --> Agent["deploy-portainer-agent.yml\nPortainer Agent"]
 ```
@@ -138,3 +146,4 @@ Semua variable Ansible hidup di `group_vars/`. Role `defaults/` sengaja kosong k
 10. [09-direct-service-access.md](09-direct-service-access.md)
 11. [10-playbooks-roles-and-jinja-templates.md](10-playbooks-roles-and-jinja-templates.md)
 12. [11-grafana-alerting-plan.md](11-grafana-alerting-plan.md)
+13. [12-vm-baseline-hardening.md](12-vm-baseline-hardening.md)

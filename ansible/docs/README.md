@@ -28,7 +28,7 @@ flowchart TB
 ## Cara baca
 
 1. Mulai dari provider yang dipakai, misalnya [docs-aws/README.md](docs-aws/README.md)
-2. Baca numbered docs `00` sampai `11` untuk konsep dan referensi
+2. Baca numbered docs `00` sampai `12` untuk konsep dan referensi
 3. Masuk ke workspace folder (`dev/`, `qa/`, `prod/`) untuk detail infra per environment
 4. Untuk shortcut deploy dev, baca [../README.md](../README.md#makefile-target-dev)
 

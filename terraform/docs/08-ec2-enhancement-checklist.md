@@ -7,19 +7,33 @@ Fokus: security, operasional, reliability, cost.
 
 ---
 
-## 1) Access admin lebih aman (prioritas tinggi)
+## 1) Access admin lebih aman
 
-- [ ] Migrasi dari SSH publik ke **AWS Systems Manager Session Manager**
-- [ ] Atau pakai **EC2 Instance Connect Endpoint (EICE)**
-- [ ] Batasi `ssh_cidr_blocks` (jangan `0.0.0.0/0` untuk non-lab)
+- [x] Pakai `ssh_cidr_blocks` sebagai kontrol source CIDR SSH per environment
+- [ ] Batasi `ssh_cidr_blocks` lebih ketat untuk non-lab saat IP admin stabil
+- [ ] Pending: AWS Systems Manager Session Manager dan IAM instance profile
 
 Dampak:
-- Turun attack surface dari internet
-- Audit akses lebih rapi
+- Source SSH lebih eksplisit per environment
+- Jalur migrasi ke SSM tetap terbuka tanpa diimplementasikan dulu
 
 ---
 
-## 2) Hardening network
+## 2) Root volume baseline
+
+- [x] Root volume memakai variable `root_volume_size` dan `root_volume_type`
+- [x] Root volume size eksplisit per env: `dev=16`, `qa=16`, `prod=32` GiB
+- [x] Root volume encryption dikontrol via `root_volume_encrypted`
+- [x] Root volume delete behavior dikontrol via `root_volume_delete_on_termination`
+- [x] Root volume punya tag `Name` dan `Environment`
+
+Dampak:
+- Storage posture lebih eksplisit
+- Volume lebih mudah dilacak di AWS Console
+
+---
+
+## 3) Hardening network
 
 - [ ] Pisah security group per role kalau policy mulai beda
 - [ ] Kurangi inbound 80/443 kalau belum dipakai
@@ -31,31 +45,17 @@ Dampak:
 
 ---
 
-## 3) Observability minimum
+## Out of scope saat ini
 
-- [ ] Install/enable CloudWatch Agent (CPU, memory, disk)
-- [ ] Standard log shipping untuk aplikasi
-- [ ] Alarm minimum: CPU tinggi, disk hampir penuh, status check fail
+Item berikut tidak masuk rencana implementasi saat ini:
 
-Dampak:
-- Incident lebih cepat ketahuan
-- Baseline metrik siap buat tuning
+- EBS snapshot / backup policy
+- CloudWatch logging/metrics foundation
+- Route53 DNS, karena domain dikelola Cloudflare
 
 ---
 
-## 4) Backup dan recovery
-
-- [ ] Snapshot policy untuk root volume penting
-- [ ] AMI baking/versioning untuk restore cepat
-- [ ] Dokumen runbook recovery sederhana
-
-Dampak:
-- RTO/RPO lebih masuk akal
-- Recovery lebih repeatable
-
----
-
-## 5) Cost guardrail
+## 4) Cost guardrail
 
 - [ ] Tagging wajib (`Environment`, `Owner`, `Project`, `CostCenter`)
 - [ ] Budget alert per account/env
@@ -84,18 +84,17 @@ Dampak:
 
 ```mermaid
 flowchart TB
-    A[Access hardening] --> B[Network hardening]
-    B --> C[Observability]
-    C --> D[Backup/Recovery]
-    D --> E[Cost optimization]
-    E --> F[Workflow safety & scale ops]
+    A[Access hardening] --> B[Root volume baseline]
+    B --> C[Network hardening]
+    C --> D[Cost optimization]
+    D --> E[Workflow safety & scale ops]
 ```
 
 ## Rekomendasi urutan eksekusi
 
-1. Access admin aman (SSM/EICE)
-2. Network hardening minimum
-3. Observability + alert
-4. Backup/recovery
-5. Cost guardrail
-6. Makefile guardrail workflow
+1. SSH CIDR posture via `ssh_cidr_blocks`
+2. Root volume encryption/delete behavior
+3. Network hardening minimum
+4. Cost guardrail
+5. Makefile guardrail workflow
+6. Pending: SSM/IAM setelah alurnya dipahami

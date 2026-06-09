@@ -5,6 +5,37 @@ install_nvm_lts: false
 # User/home remote default untuk role yang butuh path user.
 ansible_user_home: "/home/{{ ansible_user }}"
 
+# OS baseline package dan timezone.
+os_baseline_timezone: "Asia/Jakarta"
+os_baseline_packages:
+  - curl
+  - wget
+  - git
+  - unzip
+  - jq
+  - htop
+  - ca-certificates
+  - gnupg
+  - lsof
+  - iproute2
+  - net-tools
+
+# Security update otomatis tanpa reboot paksa secara default.
+unattended_upgrades_enabled: true
+unattended_upgrades_auto_reboot: false
+unattended_upgrades_auto_reboot_time: "03:00"
+
+# SSH hardening tetap mempertahankan akses key-based.
+ssh_password_authentication: false
+ssh_permit_root_login: false
+ssh_pubkey_authentication: true
+
+# Swap untuk membantu instance kecil menjalankan Docker + monitoring.
+swap_enabled: true
+swap_file_path: /swapfile
+swap_size_mb: 1024
+swap_swappiness: 10
+
 # Docker APT architecture. Untuk x86_64 Ubuntu pakai amd64.
 docker_apt_arch: amd64
 

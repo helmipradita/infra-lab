@@ -63,6 +63,16 @@ variable "root_volume_type" {
   default = "gp3"
 }
 
+variable "root_volume_encrypted" {
+  type    = bool
+  default = true
+}
+
+variable "root_volume_delete_on_termination" {
+  type    = bool
+  default = true
+}
+
 variable "instance_count" {
   type    = number
   default = 3

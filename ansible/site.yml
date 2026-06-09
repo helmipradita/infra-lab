@@ -11,6 +11,15 @@
   gather_facts: true
 
   roles:
+    - role: os_baseline
+
+    - role: unattended_upgrades
+
+    - role: ssh_hardening
+
+    - role: swap
+      when: swap_enabled | bool
+
     # Install Docker Engine dan aktifkan service Docker.
     - role: docker
 

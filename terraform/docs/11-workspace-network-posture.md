@@ -18,13 +18,11 @@ Default inbound berasal dari `variables.tf`:
 443  HTTPS
 ```
 
-Saat ini SSH masih memakai default open:
+SSH source CIDR dikontrol dengan `ssh_cidr_blocks`. Jika `ssh_cidr_blocks = null`, Terraform fallback ke `trusted_cidr_blocks`.
 
-```text
-0.0.0.0/0
-```
+`dev` saat ini memakai `trusted_cidr_blocks` berisi beberapa IP admin `/32`. `qa` dan `prod` belum override `ssh_cidr_blocks`, sehingga masih mengikuti default/fallback variable sampai IP admin final ditentukan.
 
-Nanti kalau sudah punya IP admin tetap, `qa` dan `prod` bisa dibuat lebih aman dengan:
+Kalau sudah punya IP admin tetap, `qa` dan `prod` bisa dibuat lebih aman dengan:
 
 ```hcl
 ssh_cidr_blocks = ["IP_KAMU/32"]
@@ -124,6 +122,16 @@ Artinya security group hanya memakai default inbound:
 80 HTTP
 443 HTTPS
 ```
+
+## Root volume per workspace
+
+| Workspace | Root volume | Source file |
+|---|---:|---|
+| `dev` | `16` GiB | `terraform/envs/dev.tfvars` |
+| `qa` | `16` GiB | `terraform/envs/qa.tfvars` |
+| `prod` | `32` GiB | `terraform/envs/prod.tfvars` |
+
+Semua root volume tetap memakai `gp3`, encrypted, dan `delete_on_termination=true`.
 
 ## Outbound tetap open untuk semua workspace
 

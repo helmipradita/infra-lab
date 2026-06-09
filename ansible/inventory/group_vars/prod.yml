@@ -1,2 +1,5 @@
 ---
 # Override khusus environment prod
+unattended_upgrades_auto_reboot: false
+swap_enabled: true
+swap_size_mb: 1024
