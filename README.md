@@ -1,138 +1,125 @@
-# Infra Lab
+# Infra Lab — AWS Provisioning & Server Automation
 
-Sandbox Infrastructure as Code multi-provider untuk Terraform, Ansible, Docker, dan monitoring stack.
+[![CI](https://github.com/helmipradita/infra-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/helmipradita/infra-lab/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Repo ini dipisah biar scalable:
-- Root README = overview + index
-- Root Makefile = shortcut Terraform dan Ansible
-- Detail Terraform = `terraform/docs/`
-- Detail Ansible = `ansible/docs/`
-- Runtime bootstrap/deploy = `ansible/`
+Modular **Terraform** + **Ansible** lab for provisioning hardened AWS EC2 environments (`dev`, `qa`, `prod`) and deploying a Docker-based observability stack (Grafana, Prometheus, Loki, Grafana Alloy, cAdvisor, Node Exporter, Portainer Agent).
 
-## Repo Structure (high level)
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    TF[Terraform<br/>dev / qa / prod workspaces] -->|EC2, Security Group, EIP| AWS[AWS EC2<br/>us-east-1 default VPC]
+    AWS -->|SSH inventory| ANS[Ansible Playbooks]
+    ANS -->|Baseline| R1[os_baseline · unattended_upgrades<br/>ssh_hardening · swap · docker · compose · nvm_lts]
+    ANS -->|Observability| R2[monitoring_stack<br/>Grafana :3000 · Prometheus :9090 · Loki · Alloy]
+    ANS -->|Management| R3[portainer_agent :9001]
+```
+
+---
+
+## Repository Structure
 
 ```text
 infra-lab/
-├── README.md
-├── CLAUDE.md
+├── Makefile                    # Unified Terraform & Ansible workflows
 ├── terraform/
-│   ├── main.tf
-│   ├── variables.tf
-│   ├── outputs.tf
-│   ├── terraform.tfvars.example
+│   ├── main.tf                 # EC2 instances, security group, optional EIPs
+│   ├── variables.tf            # Input variables & safe defaults
+│   ├── locals.tf               # Resolved SSH & extra ingress CIDRs
+│   ├── outputs.tf              # Public/private IPs & EIPs
 │   ├── envs/
-│   │   ├── dev.tfvars
-│   │   ├── qa.tfvars
-│   │   └── prod.tfvars
-│   └── docs/
-├── ansible/
-│   ├── site.yml
-│   ├── playbooks/
-│   ├── roles/
-│   │   ├── docker/
-│   │   ├── compose/
-│   │   ├── nvm_lts/
-│   │   ├── portainer_agent/
-│   │   └── monitoring_stack/
-│   └── docs/
-└── Makefile
+│   │   ├── dev.tfvars          # 1x c7i-flex.large, EIP, 3000/9090/9001 ingress
+│   │   ├── qa.tfvars           # 2x t3.micro, 3000/9090 ingress
+│   │   └── prod.tfvars         # 3x t3.micro, EIP, 32 GiB gp3, strict ingress
+│   ├── terraform.tfvars.example
+│   └── docs/                   # Step-by-step Terraform guides
+└── ansible/
+    ├── site.yml                # Host bootstrap & hardening playbook
+    ├── playbooks/
+    │   ├── deploy-monitoring.yml
+    │   └── deploy-portainer-agent.yml
+    ├── inventory/
+    │   ├── hosts.example
+    │   └── group_vars/         # Shared & per-env vars (all, dev, qa, prod)
+    ├── roles/
+    │   ├── os_baseline/
+    │   ├── unattended_upgrades/
+    │   ├── ssh_hardening/
+    │   ├── swap/
+    │   ├── docker/
+    │   ├── compose/
+    │   ├── nvm_lts/
+    │   ├── portainer_agent/
+    │   └── monitoring_stack/
+    └── docs/
 ```
 
-## Terraform Docs
+---
 
-Masuk ke:
-- [terraform/docs/README.md](terraform/docs/README.md)
+## Workspace Posture
 
-Chapter lengkap ada di sana (flow file, workflow edit, scaling count, profile AWS, dsb).
+| Workspace | Instances | Type | Root Volume | EIP | Extra Ingress Ports |
+| :--- | :---: | :--- | :--- | :---: | :--- |
+| `dev` | `1` | `c7i-flex.large` | `16 GiB` gp3 (encrypted) | Yes | `3000` (Grafana), `9090` (Prometheus), `9001` (Portainer Agent) |
+| `qa` | `2` | `t3.micro` | `16 GiB` gp3 (encrypted) | No | `3000` (Grafana), `9090` (Prometheus) |
+| `prod` | `3` | `t3.micro` | `32 GiB` gp3 (encrypted) | Yes | None (`22`, `80`, `443` only) |
 
-## Quick Start Terraform via Makefile
+---
 
-Jalankan dari root repo agar workspace dan `tfvars` selalu terikat per env:
+## Prerequisites
+
+- **Terraform** `>= 1.6.0` (`hashicorp/aws ~> 5.0`)
+- **Ansible** `>= 2.15`
+- **GNU Make** and configured AWS CLI credentials (`AWS_PROFILE=personal` by default)
+
+---
+
+## Quick Start
+
+### 1. Provision Infrastructure (Terraform)
 
 ```bash
+# Format & validate
 make terraform-fmt
 make terraform-validate
+
+# Initialize & plan dev workspace (set trusted_cidr_blocks & key_name via *.auto.tfvars or TF_VAR_*)
+make terraform-dev-init
 make terraform-dev-plan
 make terraform-dev-apply
 ```
 
-Contoh env lain:
+Available workspace targets replace `dev` with `qa` or `prod`:
+`terraform-{dev,qa,prod}-{init,workspace,plan,apply,destroy}`.
+
+### 2. Configure Hosts & Monitoring (Ansible)
 
 ```bash
-make terraform-qa-plan
-make terraform-prod-plan
-```
+# Copy example inventory and add provisioned public IPs
+cp ansible/inventory/hosts.example ansible/inventory/hosts
 
-```mermaid
-flowchart LR
-    Make["make terraform-<env>-plan"] --> WS["workspace <env>"]
-    WS --> Vars["envs/<env>.tfvars"]
-    Vars --> Plan["terraform plan/apply"]
-    Plan --> AWS["AWS_PROFILE=personal"]
-```
-
-Detail target Terraform Makefile ada di [terraform/docs/13-terraform-makefile-targets.md](terraform/docs/13-terraform-makefile-targets.md).
-
-## Ansible Docs
-
-Masuk ke:
-- [ansible/README.md](ansible/README.md)
-- [ansible/docs/README.md](ansible/docs/README.md)
-
-Provider:
-- [AWS](ansible/docs/docs-aws/README.md)
-- [DigitalOcean (coming soon)](ansible/docs/digitalocean/README.md)
-
-Referensi penting:
-- [Direct service access](ansible/docs/docs-aws/09-direct-service-access.md)
-- [Playbooks, roles, dan Jinja templates](ansible/docs/docs-aws/10-playbooks-roles-and-jinja-templates.md)
-- [Grafana/Prometheus alerting plan](ansible/docs/docs-aws/11-grafana-alerting-plan.md)
-- [VM baseline hardening](ansible/docs/docs-aws/12-vm-baseline-hardening.md)
-
-## Quick Start Ansible via Makefile
-
-Setelah Terraform membuat EC2 dan `ansible/inventory/hosts` berisi IP dev yang benar, jalankan shortcut dari root repo:
-
-```bash
-make ansible-dev-ping
+# Validate connectivity & playbook syntax
 make ansible-dev-syntax
+make ansible-dev-ping
+
+# Run full dev bootstrap + observability + Portainer Agent
 make ansible-dev-deploy
 ```
 
-Target `ansible-dev-deploy` menjalankan bootstrap host, monitoring stack, lalu Portainer Agent.
+Individual playbooks: `make ansible-dev-bootstrap`, `make ansible-dev-monitoring`, `make ansible-dev-portainer`.
 
-```mermaid
-flowchart LR
-    TF["terraform output\npublic/eip IP"] --> INV["update\nansible/inventory/hosts"]
-    INV --> PING["make ansible-dev-ping"]
-    PING --> SYNTAX["make ansible-dev-syntax"]
-    SYNTAX --> DEPLOY["make ansible-dev-deploy"]
-    DEPLOY --> BOOT["site.yml\nOS baseline + Docker\nCompose + NVM dev"]
-    DEPLOY --> MON["deploy-monitoring.yml\nGrafana + Prometheus"]
-    DEPLOY --> PORT["deploy-portainer-agent.yml\nPortainer Agent"]
-```
+---
 
-Detail target ada di [ansible/README.md](ansible/README.md).
+## Documentation
 
-## Kenapa ada `variables.tf` dan `terraform.tfvars.example` sekaligus?
+- [Terraform Guides](terraform/docs/README.md) — workspace design, EIP toggles, DNS automation, and Makefile reference
+- [Ansible Guides](ansible/docs/README.md) — role responsibilities and host playbooks
 
-Singkat:
-- `variables.tf` = schema/kontrak variabel (type + default aman)
-- `terraform.tfvars.example` = template nilai yang mudah diedit user
+---
 
-Detail lengkap lihat:
-- [terraform/docs/06-variables-vs-tfvars-example.md](terraform/docs/06-variables-vs-tfvars-example.md)
+## License
 
-## Network posture per workspace
-
-Setiap workspace punya posture inbound berbeda. Outbound tetap open untuk semua workspace.
-
-```mermaid
-flowchart LR
-    DEV["dev\n3000, 9090, 9001"] --> D["eksperimen/debug"]
-    QA["qa\n3000, 9090"] --> Q["validasi observability"]
-    PROD["prod\nextra kosong []"] --> P["hanya default ports"]
-```
-
-Detail lengkap lihat:
-- [terraform/docs/11-workspace-network-posture.md](terraform/docs/11-workspace-network-posture.md)
+MIT — see [LICENSE](LICENSE).

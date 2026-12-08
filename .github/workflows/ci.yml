@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  terraform:
+    name: Terraform Validate & Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: Check formatting
+        run: terraform fmt -check -recursive terraform/
+      - name: Validate configuration
+        working-directory: terraform
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+  ansible:
+    name: Ansible Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ansible
+        run: python3 -m pip install --upgrade pip ansible-core
+      - name: Create dummy inventory from example
+        working-directory: ansible
+        run: cp inventory/hosts.example inventory/hosts
+      - name: Syntax check playbooks
+        working-directory: ansible
+        run: |
+          ansible-playbook site.yml --syntax-check
+          ansible-playbook playbooks/deploy-monitoring.yml --syntax-check
+          ansible-playbook playbooks/deploy-portainer-agent.yml --syntax-check

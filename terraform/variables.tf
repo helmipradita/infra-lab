@@ -35,7 +35,7 @@ variable "security_group_name" {
 
 variable "trusted_cidr_blocks" {
   type    = list(string)
-  default = ["0.0.0.0/0"]
+  default = ["203.0.113.0/24"]
 }
 
 variable "ssh_cidr_blocks" {
