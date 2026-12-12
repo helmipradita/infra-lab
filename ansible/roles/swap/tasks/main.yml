@@ -27,13 +27,10 @@
   when: ansible_swaptotal_mb | int == 0
 
 - name: Persist swapfile
-  ansible.builtin.mount:
-    name: none
-    src: "{{ swap_file_path }}"
-    fstype: swap
-    opts: sw
-    passno: "0"
-    dump: "0"
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^{{ swap_file_path }}[[:space:]]'
+    line: '{{ swap_file_path }} none swap sw 0 0'
     state: present
 
 - name: Configure swappiness
